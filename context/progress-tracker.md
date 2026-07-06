@@ -18,9 +18,14 @@ Update this file after every meaningful implementation change.
 
 - None yet.
 
+## Completed
+
+- Unit 01: Project Foundation & Monorepo Setup
+- Unit 02: Public Landing Page
+
 ## Next Up
 
-- Unit 02
+- Unit 03
 
 ## Open Questions
 
@@ -40,3 +45,9 @@ Update this file after every meaningful implementation change.
 ## Session Notes
 
 - Unit 01 fully implemented: monorepo structure, frontend (Next.js 15 + TypeScript + Tailwind), backend (Django 5.2 + DRF + Celery + Redis), PostgreSQL config, health endpoint, API docs (Swagger/ReDoc), code quality tooling (Ruff, Black, isort, mypy, ESLint, Prettier), pre-commit, .env.example, .editorconfig, .gitignore, README
+- Unit 02 fully implemented across all 4 phases:
+  - Phase 1: Landing page foundation — sticky nav, hero, workflow, AI, features, comparison, architecture, FAQ, CTA, footer sections created
+  - Phase 2: Mockup library — BrowserFrame, DashboardMockup, MeetingMockup, TranscriptMockup, AIInsightsMockup, TaskBoardMockup, NotificationMockup, MockupCard, MockupSection, sample-data
+  - Phase 3: Integration — placeholders replaced with real mockups, navigation connected, marketing content populated, CTA buttons configured
+  - Phase 4: Polish — Framer Motion scroll-reveal animations, dark/light theme via next-themes, semantic HTML, aria labels, SEO metadata, Open Graph + Twitter cards, responsive layout across all sections, Lucide React icons, design tokens applied from ui-context.md
+- Note: ESLint has a pre-existing configuration issue with eslint-config-next missing .js extension — not caused by Unit 02 changes

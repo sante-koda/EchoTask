@@ -1,5 +1,6 @@
 # Unit 02 — Public Landing Page Specification
 
+Read `context/AGENTS.md` before starting
 ---
 
 # Goal
