@@ -1,0 +1,23 @@
+{
+  "name": "echotask",
+  "private": true,
+  "version": "0.1.0",
+  "description": "EchoTask — AI-powered meeting management platform",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck",
+    "format": "prettier --write \"**/*.{js,jsx,ts,tsx,mjs,cjs,json,css,md,yml,yaml,toml}\""
+  },
+  "devDependencies": {
+    "prettier": "^3.5.0",
+    "turbo": "^2.5.0"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "packageManager": "pnpm@11.9.0"
+}

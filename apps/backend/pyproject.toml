@@ -1,0 +1,50 @@
+[project]
+name = "echotask-backend"
+version = "0.1.0"
+description = "EchoTask — AI-powered meeting management platform backend"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "django>=5.2.5,<5.3",
+    "djangorestframework==3.16.0",
+    "django-cors-headers==4.7.0",
+    "django-environ==0.12.0",
+    "psycopg[binary]==3.2.7",
+    "celery[redis]==5.5.2",
+    "redis==5.2.1",
+    "drf-spectacular==0.28.0",
+    "gunicorn==23.0.0",
+    "python-dotenv==1.1.0",
+]
+
+[tool.ruff]
+line-length = 88
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W"]
+
+[tool.black]
+line-length = 88
+target-version = ["py313"]
+
+[tool.isort]
+profile = "black"
+line-length = 88
+
+[project.optional-dependencies]
+dev = [
+    "django-stubs>=5.2.0",
+    "djangorestframework-stubs>=3.16.0",
+    "ruff==0.15.0",
+    "black==25.1.0",
+    "isort==7.0.0",
+    "mypy==1.15.0",
+    "pre-commit==4.2.0",
+]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+ignore_missing_imports = true
+plugins = ["mypy_django_plugin.plugins"]
