@@ -28,7 +28,8 @@ class RegisterSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         if attrs["password"] != attrs.pop("password_confirm"):
             raise serializers.ValidationError({"password_confirm": "Passwords do not match"})
-        validate_password(attrs["password"])
+        user = User(**{k: v for k, v in attrs.items() if k != "password"})
+        validate_password(attrs["password"], user=user)
         return attrs
 
     def create(self, validated_data):

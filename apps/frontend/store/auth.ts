@@ -31,6 +31,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     const response = await api.post<ApiResponse<AuthResponseData>>("/api/auth/login/", { email, password });
     const payload = response.data.data;
     if (!payload) {
+      setToken(null);
       set({ user: null, accessToken: null, isAuthenticated: false, isLoading: false });
       throw new Error("Login response missing data");
     }
@@ -42,6 +43,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     const response = await api.post<ApiResponse<AuthResponseData>>("/api/auth/register/", formData);
     const payload = response.data.data;
     if (!payload) {
+      setToken(null);
       set({ user: null, accessToken: null, isAuthenticated: false, isLoading: false });
       throw new Error("Register response missing data");
     }
@@ -64,12 +66,14 @@ export const useAuthStore = create<AuthState>((set) => ({
       const refreshRes = await api.post<ApiResponse<AuthResponseData>>("/api/auth/refresh/");
       const payload = refreshRes.data.data;
       if (!payload) {
+        setToken(null);
         set({ user: null, accessToken: null, isAuthenticated: false, isLoading: false });
         return;
       }
       setToken(payload.access);
       set({ user: payload.user, accessToken: payload.access, isAuthenticated: true, isLoading: false });
     } catch {
+      setToken(null);
       set({ user: null, accessToken: null, isAuthenticated: false, isLoading: false });
     }
   },

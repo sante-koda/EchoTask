@@ -61,6 +61,13 @@ class LogoutView(APIView):
 
     def post(self, request):
         response = Response({"success": True, "data": None, "error": None})
+        token = request.COOKIES.get("refresh_token")
+        if token:
+            try:
+                refresh = RefreshToken(token)
+                refresh.blacklist()
+            except Exception:
+                logger.warning("Failed to blacklist refresh token on logout", exc_info=True)
         response.delete_cookie("refresh_token", path="/")
         return response
 

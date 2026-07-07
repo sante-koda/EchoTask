@@ -15,6 +15,7 @@ Update this file after every meaningful implementation change.
 - Unit 01: Project Foundation & Monorepo Setup
 - Unit 02: Public Landing Page
 - Unit 03: Authentication System + App Shell
+- Unit 04: Meeting Creation & List — meeting model, CRUD endpoints, meeting dashboard with cards/search/filter/pagination, and New Meeting dialog
 
 ## In Progress
 
@@ -22,7 +23,7 @@ Update this file after every meaningful implementation change.
 
 ## Next Up
 
-- Unit 04: Meeting Management
+- Unit 05: Meeting Recording & Audio Upload
 
 ## Architecture Decisions (New)
 
@@ -36,6 +37,16 @@ Update this file after every meaningful implementation change.
 - App shell layout persists across all `/app/*` routes: collapsible sidebar (60px/240px) + top nav + main workspace
 - Dashboard uses demo/placeholder data for stats, recent meetings, AI insights, activity feed, and upcoming tasks
 - Sidebar navigation items: Dashboard, Meetings, Tasks, Insights, Notifications, Settings
+- Meeting model uses UUID PK, TextChoices for status/type, ForeignKey to User as created_by
+- Meeting API uses DRF ModelViewSet with custom pagination (20/page), DjangoFilterBackend for status filter, SearchFilter for title search, OrderingFilter for sort
+- Meeting permissions: IsMeetingOwnerOrAdmin — users see only own meetings, admins can view all but not edit/delete others'
+- API responses wrapped in standard {success, data, error} format
+- Status transitions enforced via MeetingService with explicit valid transition mapping
+- Frontend meetings page uses TanStack Query for data fetching, date-fns for date formatting
+- New Meeting dialog built as modal (not separate page) with type-dependent validation
+- Meeting cards use Lucide icons, design tokens from globals.css, skeleton loading states
+- Two distinct empty states: zero meetings (with CTA) and no search results (without CTA)
+- Installed django-filter for backend filtering, @tanstack/react-query and date-fns for frontend
 
 ## Open Questions
 
@@ -65,3 +76,17 @@ Update this file after every meaningful implementation change.
   - Backend: Custom User model (UUID PK, email unique, role admin/member), JWT auth via simplejwt, 5 auth endpoints (register/login/logout/refresh/me), permission classes (IsAdminUser, IsMeetingParticipant, IsTaskOwner), refresh token stored as HTTP-only cookie
   - Frontend: Zustand auth store, axios interceptor for auto-refresh, login page with zod+react-hook-form, register page, protected route middleware (cookie check), app shell (collapsible sidebar + top nav + dashboard), dashboard with demo data (stats, meetings, AI insights, activity, tasks), landing page header Login link updated to /login
 - Local authentication CORS settings were tightened to allow explicit frontend origins for login/register flows while keeping credentialed requests enabled.
+- Unit 04 fully implemented:
+  - Backend: Meeting model with UUID PK, TextChoices for meeting_type (instant/scheduled/imported) and status (draft/scheduled/recording/processing/completed/archived), ForeignKey to User (created_by), nullable DateTime fields for scheduled/actual start/end, timezone string, created_at/updated_at
+  - Backend: MeetingSerializer with title validation (3-200 chars), description limit (5000), type-dependent scheduling validation (scheduled type requires start/end)
+  - Backend: MeetingViewSet with CRUD, pagination (20/page), status filter, title search (case-insensitive), ordering (created_at DESC)
+  - Backend: IsMeetingOwnerOrAdmin permission — users access own meetings only, admins view any but cannot edit/delete others'
+  - Backend: MeetingService with valid status transition mapping (Draft→Scheduled, Scheduled→Recording, Recording→Processing, Processing→Completed, Completed→Archived)
+  - Backend: Registered meetings API at /api/meetings/, added django_filters to INSTALLED_APPS
+  - Frontend: Meetings dashboard at /app/meetings with header (title + count + New Meeting button), title search bar, filter chips (All/Draft/Scheduled/Recording/Processing/Completed/Archived)
+  - Frontend: Meeting cards with title, truncated description, type badge, status badge, created date, scheduled date, owner, Open Meeting button
+  - Frontend: New Meeting dialog (modal) with title, description, meeting type, conditional schedule fields, timezone selector, validation before submit
+  - Frontend: Loading skeletons, two empty states (no meetings with CTA / no results without CTA), error state with retry
+  - Frontend: Pagination controls (Previous/Next, page X of Y)
+  - Frontend: TanStack Query for data fetching and cache invalidation, date-fns for date formatting
+  - Dependencies: django-filter (backend), @tanstack/react-query + date-fns (frontend)

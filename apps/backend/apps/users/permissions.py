@@ -17,7 +17,7 @@ class IsMeetingParticipant(BasePermission):
     def has_object_permission(self, request, view, obj):
         if request.user.role == User.Role.ADMIN:
             return True
-        return obj.owner == request.user or request.user in obj.participants.all()
+        return obj.owner == request.user or obj.participants.filter(pk=request.user.pk).exists()
 
 
 class IsTaskOwner(BasePermission):
