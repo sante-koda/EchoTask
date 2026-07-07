@@ -1,5 +1,6 @@
 import os
 import sys
+from datetime import timedelta
 from pathlib import Path
 
 import environ
@@ -18,6 +19,10 @@ environ.Env.read_env(os.path.join(BASE_DIR, ".env"), overwrite=True)
 SECRET_KEY = env.str("SECRET_KEY")
 DEBUG = env("DEBUG")
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
+if "test" in sys.argv or os.environ.get("TESTING"):
+    ALLOWED_HOSTS += ["testserver"]
+
+AUTH_USER_MODEL = "users.User"
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -28,6 +33,7 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "corsheaders",
     "rest_framework",
+    "rest_framework_simplejwt",
     "drf_spectacular",
     "apps.users",
     "apps.meetings",
@@ -92,8 +98,10 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 CORS_ALLOWED_ORIGINS = env.list(
     "CORS_ALLOWED_ORIGINS",
-    default=["http://localhost:3000"],
+    default=["http://localhost:3000", "http://127.0.0.1:3000", "http://172.27.36.208:3000",],
 )
+CORS_ALLOW_CREDENTIALS = True
+CORS_PREFLIGHT_MAX_AGE = 0
 
 CELERY_BROKER_URL = env.str("REDIS_URL", "redis://localhost:6379/0")
 CELERY_RESULT_BACKEND = env.str("REDIS_URL", "redis://localhost:6379/0")
@@ -110,7 +118,23 @@ CACHES = {
 }
 
 REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+}
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(hours=1),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+    "ROTATE_REFRESH_TOKENS": False,
+    "AUTH_HEADER_TYPES": ("Bearer",),
+    "USER_ID_FIELD": "id",
+    "USER_ID_CLAIM": "user_id",
 }
 
 SPECTACULAR_SETTINGS = {
@@ -152,3 +176,8 @@ LOGGING = {
         },
     },
 }
+
+# CORS_ALLOWED_ORIGINS = [
+ #   "http://172.27.36.208:3000",  # Replace with your exact frontend URL
+#] 
+

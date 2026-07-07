@@ -8,7 +8,6 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { cn } from "@/lib/utils";
 
 const navLinks = [
-  { label: "Platform", href: "#workflow" },
   { label: "How It Works", href: "#how-it-works" },
   { label: "AI Intelligence", href: "#ai-intelligence" },
   { label: "Documentation", href: "#" },
@@ -64,7 +63,7 @@ export function Header() {
           >
             <Code2 className="h-5 w-5" />
           </Link>
-          <Link href="#">
+          <Link href="/login">
             <Button variant="ghost" size="sm">
               Login
             </Button>

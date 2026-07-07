@@ -4,28 +4,38 @@ Update this file after every meaningful implementation change.
 
 ## Current Phase
 
-- Unit 01: Project Foundation & Monorepo Setup
+- Unit 04: Meeting Management
 
 ## Current Goal
 
-- Establish the complete development foundation: monorepo structure, frontend (Next.js 15), backend (Django 5.2 + DRF), Celery, Redis, PostgreSQL, API docs, health endpoint, and code quality tooling.
-
-## Completed
-
-- Unit 01: Project Foundation & Monorepo Setup
-
-## In Progress
-
-- None yet.
+- Implement meeting CRUD, meeting dashboard with cards/search/filter/pagination, and the New Meeting dialog.
 
 ## Completed
 
 - Unit 01: Project Foundation & Monorepo Setup
 - Unit 02: Public Landing Page
+- Unit 03: Authentication System + App Shell
+
+## In Progress
+
+- None yet.
 
 ## Next Up
 
-- Unit 03
+- Unit 04: Meeting Management
+
+## Architecture Decisions (New)
+
+- Authentication uses JWT with djangorestframework-simplejwt; access tokens in memory (Zustand), refresh tokens in HTTP-only cookies
+- Custom User model (UUID PK, email as unique identifier, role field with admin/member choices)
+- Auth endpoints: register, login, logout, refresh, me — all under `/api/auth/`
+- Frontend uses Zustand for auth state management, axios with request/response interceptors for automatic token refresh
+- Protected routes use Next.js middleware (cookie check) + client-side auth guard (layout-level init)
+- Refresh tokens stored as HTTP-only cookies with path restriction to `/api/auth/`
+- Login/register pages are standalone (no landing page header/footer)
+- App shell layout persists across all `/app/*` routes: collapsible sidebar (60px/240px) + top nav + main workspace
+- Dashboard uses demo/placeholder data for stats, recent meetings, AI insights, activity feed, and upcoming tasks
+- Sidebar navigation items: Dashboard, Meetings, Tasks, Insights, Notifications, Settings
 
 ## Open Questions
 
@@ -51,3 +61,7 @@ Update this file after every meaningful implementation change.
   - Phase 3: Integration — placeholders replaced with real mockups, navigation connected, marketing content populated, CTA buttons configured
   - Phase 4: Polish — Framer Motion scroll-reveal animations, dark/light theme via next-themes, semantic HTML, aria labels, SEO metadata, Open Graph + Twitter cards, responsive layout across all sections, Lucide React icons, design tokens applied from ui-context.md
 - Note: ESLint has a pre-existing configuration issue with eslint-config-next missing .js extension — not caused by Unit 02 changes
+- Unit 03 fully implemented:
+  - Backend: Custom User model (UUID PK, email unique, role admin/member), JWT auth via simplejwt, 5 auth endpoints (register/login/logout/refresh/me), permission classes (IsAdminUser, IsMeetingParticipant, IsTaskOwner), refresh token stored as HTTP-only cookie
+  - Frontend: Zustand auth store, axios interceptor for auto-refresh, login page with zod+react-hook-form, register page, protected route middleware (cookie check), app shell (collapsible sidebar + top nav + dashboard), dashboard with demo data (stats, meetings, AI insights, activity, tasks), landing page header Login link updated to /login
+- Local authentication CORS settings were tightened to allow explicit frontend origins for login/register flows while keeping credentialed requests enabled.
