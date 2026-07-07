@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "corsheaders",
+    "django_filters",
     "rest_framework",
     "rest_framework_simplejwt",
     "drf_spectacular",
@@ -40,6 +41,7 @@ INSTALLED_APPS = [
     "apps.tasks",
     "apps.insights",
     "apps.notifications",
+    "rest_framework_simplejwt.token_blacklist",
 ]
 
 MIDDLEWARE = [
@@ -96,11 +98,15 @@ MEDIA_ROOT = env.str("MEDIA_ROOT", BASE_DIR / "media")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-CORS_ALLOWED_ORIGINS = env.list(
-    "CORS_ALLOWED_ORIGINS",
-    default=["http://localhost:3000", "http://127.0.0.1:3000", "http://172.27.36.208:3000",],
-)
-CORS_ALLOW_CREDENTIALS = True
+if DEBUG:
+    CORS_ALLOWED_ORIGINS = env.list(
+        "CORS_ALLOWED_ORIGINS",
+        default=["http://localhost:3000", "http://127.0.0.1:3000", "http://172.27.36.208:3000"],
+    )
+    CORS_ALLOW_CREDENTIALS = True
+else:
+    CORS_ALLOWED_ORIGINS = env.list("CORS_ALLOWED_ORIGINS")
+    CORS_ALLOW_CREDENTIALS = True
 CORS_PREFLIGHT_MAX_AGE = 0
 
 CELERY_BROKER_URL = env.str("REDIS_URL", "redis://localhost:6379/0")
