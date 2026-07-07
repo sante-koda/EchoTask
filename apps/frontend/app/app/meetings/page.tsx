@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { ApiResponse } from "@/types/auth";
@@ -99,9 +100,11 @@ function MeetingCard({ meeting }: { meeting: Meeting }) {
       </div>
 
       <div className="mt-4 flex items-center gap-2">
-        <Button variant="secondary" size="sm" className="w-full">
-          Open Meeting
-        </Button>
+        <Link href={`/app/meetings/${meeting.id}`} className="w-full">
+          <Button variant="secondary" size="sm" className="w-full">
+            Open Meeting
+          </Button>
+        </Link>
       </div>
     </div>
   );

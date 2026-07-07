@@ -4,11 +4,11 @@ Update this file after every meaningful implementation change.
 
 ## Current Phase
 
-- Unit 04: Meeting Management
+- Unit 06: TBD
 
 ## Current Goal
 
-- Implement meeting CRUD, meeting dashboard with cards/search/filter/pagination, and the New Meeting dialog.
+- TBD
 
 ## Completed
 
@@ -16,6 +16,7 @@ Update this file after every meaningful implementation change.
 - Unit 02: Public Landing Page
 - Unit 03: Authentication System + App Shell
 - Unit 04: Meeting Creation & List — meeting model, CRUD endpoints, meeting dashboard with cards/search/filter/pagination, and New Meeting dialog
+- Unit 05: Audio Upload + Meeting Session Storage — Meeting model extended with upload fields, upload validation service (MIME type, size, corruption checks via python-magic/mutagen), upload API endpoint (POST /api/meetings/{id}/upload/), Celery processing pipeline (queued→transcribing→analyzing→completed), 6 frontend upload components (UploadDropzone, UploadProgress, FileInformation, ProcessingStatusBadge, ProcessingTimeline, AudioUploadCard), Meeting Detail page with upload integration, media serving configured, backend dependencies (python-magic, mutagen, Pillow) and frontend dependencies (react-dropzone, sonner) installed
 
 ## In Progress
 
@@ -23,7 +24,48 @@ Update this file after every meaningful implementation change.
 
 ## Next Up
 
-- Unit 05: Meeting Recording & Audio Upload
+- Unit 06: TBD
+
+## Unit 05 Implementation Summary
+
+### Backend
+
+- Extended Meeting model with upload fields: original_filename, storage_path, mime_type, file_size, duration_seconds, upload_status, processing_status, uploaded_at, processing_started_at, processing_completed_at, processing_error
+- Added UploadStatus (none/pending/uploaded/failed) and ProcessingStatus (none/uploaded/queued/transcribing/analyzing/completed/failed) TextChoices
+- Added database indexes on processing_status and upload_status
+- Created migration 0002 with all new fields and indexes
+- Created upload_service.py with: MIME-type validation via python-magic (allowed: mp3, wav, m4a, mp4, webm), 250 MB size limit, empty/corrupted file rejection, mutagen-based duration detection, filename sanitization (directory traversal prevention), unique UUID-based storage paths, sha256 content hashing during write, files stored under `MEDIA_ROOT/meetings/{meeting_id}/{uuid}.{ext}`
+- Created upload_serializer.py with FileField for multipart upload
+- Created upload_view.py: POST /api/meetings/{meeting_id}/upload/ — authenticates user, verifies ownership via IsMeetingOwnerOrAdmin, validates upload via upload_service, stores file to filesystem, updates meeting record, enqueues Celery task, returns full meeting state in the standard {success, data, error} format
+- Created tasks.py: Celery shared_task process_meeting_audio — marks meeting as QUEUED → TRANSCRIBING → ANALYZING → COMPLETED with timestamps, retries up to 3 times on failure, updates processing_error on failure
+- Added static() media serving to config/urls.py for DEBUG mode
+- Updated admin.py with upload/processing status filters and display
+- Updated serializers.py with all new upload fields as read-only
+- Installed backend dependencies: python-magic, mutagen, Pillow
+
+### Frontend
+
+- Installed dependencies: react-dropzone, sonner
+- Updated types/meeting.ts with UploadStatus, ProcessingStatus types and all upload fields on Meeting interface
+- Created components/meetings/ directory with 6 single-responsibility components:
+  - ProcessingStatusBadge.tsx — badge showing processing stage with animated icon; supports all 7 processing states with themed colors (info/warning/accent/success/error)
+  - UploadDropzone.tsx — drag-and-drop zone with react-dropzone; validates file type and size client-side before upload; shows drag-over feedback, rejection errors, disabled state
+  - UploadProgress.tsx — animated progress bar (Framer Motion) with uploading/completed/failed states; shows file name, percentage, error message
+  - FileInformation.tsx — displays filename, MIME type, file size (formatted), duration (formatted) with Lucide icons
+  - ProcessingTimeline.tsx — visual pipeline timeline with 5 stages (uploaded → queued → transcribing → analyzing → completed); shows done/current/pending/failed states per stage with animated spinner on current
+  - AudioUploadCard.tsx — orchestrating component managing the upload lifecycle (idle → uploading → completed/failed); integrates UploadDropzone, UploadProgress, FileInformation, ProcessingTimeline, ProcessingStatusBadge; uses axios multipart POST with onUploadProgress callback; includes toast notifications via sonner; supports retry after failure; auto-reveals processing timeline after successful upload
+- Added <Toaster /> from sonner to app/providers.tsx
+- Created /app/meetings/[id]/page.tsx — Meeting Detail page with back navigation, meeting header/metadata, AudioUploadCard, future transcript placeholder, future AI insights placeholder; loading skeleton and error+retry states
+- Updated meetings list page: "Open Meeting" button now links to /app/meetings/{id} via next/link
+
+### Design decisions
+
+- Upload endpoint uses standard {success, data, error} API response format consistent with existing endpoints
+- Celery task imported lazily inside upload_view.post() to avoid circular import at module level
+- Files stored at MEDIA_ROOT/meetings/{uuid_meeting_id}/{uuid_unique}.{ext} with sha256 integrity
+- Meeting ownership enforced via existing IsMeetingOwnerOrAdmin permission class
+- media/ directory was already in .gitignore — no change needed
+- MEDIA_ROOT defaults to backend/media/ via settings, configurable via MEDIA_ROOT env var
 
 ## Architecture Decisions (New)
 

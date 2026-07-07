@@ -1,3 +1,14 @@
+export type UploadStatus = "none" | "pending" | "uploaded" | "failed";
+
+export type ProcessingStatus =
+  | "none"
+  | "uploaded"
+  | "queued"
+  | "transcribing"
+  | "analyzing"
+  | "completed"
+  | "failed";
+
 export interface Meeting {
   id: string;
   title: string;
@@ -13,6 +24,18 @@ export interface Meeting {
   timezone: string;
   created_at: string;
   updated_at: string;
+  original_filename: string;
+  storage_path: string;
+  mime_type: string;
+  file_size: number | null;
+  duration_seconds: number | null;
+  upload_status: UploadStatus;
+  processing_status: ProcessingStatus;
+  uploaded_at: string | null;
+  processing_started_at: string | null;
+  processing_completed_at: string | null;
+  processing_error: string;
+  last_processing_stage: ProcessingStatus | "";
 }
 
 export interface PaginatedData<T> {

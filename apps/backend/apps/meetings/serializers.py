@@ -23,8 +23,26 @@ class MeetingSerializer(serializers.ModelSerializer):
             "timezone",
             "created_at",
             "updated_at",
+            "original_filename",
+            "mime_type",
+            "file_size",
+            "duration_seconds",
+            "upload_status",
+            "processing_status",
+            "uploaded_at",
+            "processing_started_at",
+            "processing_completed_at",
+            "processing_error",
+            "last_processing_stage",
         )
-        read_only_fields = ("id", "created_by", "created_at", "updated_at")
+        read_only_fields = (
+            "id", "created_by", "created_at", "updated_at",
+            "original_filename", "storage_path", "mime_type",
+            "file_size", "duration_seconds", "upload_status",
+            "processing_status", "uploaded_at",
+            "processing_started_at", "processing_completed_at",
+            "processing_error", "last_processing_stage",
+        )
 
     def get_owner_name(self, obj):
         return obj.created_by.get_full_name()
