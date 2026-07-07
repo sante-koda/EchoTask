@@ -17,6 +17,9 @@ dependencies = [
     "python-dotenv==1.1.0",
     "djangorestframework-simplejwt==5.5.0",
     "django-filter>=25.2",
+    "python-magic>=0.4.27",
+    "mutagen>=1.48.1",
+    "pillow>=12.3.0",
 ]
 
 [tool.ruff]

@@ -18,6 +18,21 @@ class Meeting(models.Model):
         COMPLETED = "completed", "Completed"
         ARCHIVED = "archived", "Archived"
 
+    class UploadStatus(models.TextChoices):
+        NONE = "none", "None"
+        PENDING = "pending", "Pending"
+        UPLOADED = "uploaded", "Uploaded"
+        FAILED = "failed", "Failed"
+
+    class ProcessingStatus(models.TextChoices):
+        NONE = "none", "None"
+        UPLOADED = "uploaded", "Uploaded"
+        QUEUED = "queued", "Queued"
+        TRANSCRIBING = "transcribing", "Transcribing"
+        ANALYZING = "analyzing", "Analyzing"
+        COMPLETED = "completed", "Completed"
+        FAILED = "failed", "Failed"
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     title = models.CharField(max_length=200)
     description = models.TextField(max_length=5000, blank=True, default="")
@@ -34,9 +49,30 @@ class Meeting(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    original_filename = models.CharField(max_length=500, blank=True, default="")
+    storage_path = models.CharField(max_length=1000, blank=True, default="")
+    mime_type = models.CharField(max_length=100, blank=True, default="")
+    file_size = models.BigIntegerField(null=True, blank=True)
+    duration_seconds = models.IntegerField(null=True, blank=True)
+    upload_status = models.CharField(
+        max_length=20, choices=UploadStatus.choices, default=UploadStatus.NONE
+    )
+    processing_status = models.CharField(
+        max_length=20, choices=ProcessingStatus.choices, default=ProcessingStatus.NONE
+    )
+    uploaded_at = models.DateTimeField(null=True, blank=True)
+    processing_started_at = models.DateTimeField(null=True, blank=True)
+    processing_completed_at = models.DateTimeField(null=True, blank=True)
+    processing_error = models.TextField(blank=True, default="")
+    last_processing_stage = models.CharField(max_length=20, blank=True, default="")
+
     class Meta:
         db_table = "meetings"
         ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["processing_status"]),
+            models.Index(fields=["upload_status"]),
+        ]
 
     def __str__(self):
         return self.title
