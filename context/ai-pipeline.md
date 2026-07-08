@@ -3,7 +3,7 @@
 This document defines the full AI processing pipeline for EchoTask, a meeting-centric system that converts raw audio into structured organizational intelligence.
 
 The pipeline combines:
-- Speech-to-text (Whisper)
+- Speech-to-text (faster-whisper)
 - Language understanding (Google Gemini)
 - Structured validation (Django backend)
 - Async execution (Celery workers)
@@ -16,7 +16,7 @@ The AI pipeline transforms meeting audio into structured outputs through a stage
 
 ```
 
-Audio → Whisper → Transcript → Gemini → Structured Intelligence → Validation → Database
+Audio Upload → Storage → Celery Queue → faster-whisper → AI Analysis → Transcript Validation → persistence
 
 ````
 
@@ -55,15 +55,38 @@ Each stage is deterministic, traceable, and asynchronous.
 
 ---
 
-## 3.2 Speech-to-Text (Whisper)
+## 3.2 Audio Pre-processing
 
-### Tool
-- OpenAI Whisper
+### Input
+- Raw uploaded audio file from filesystem
 
 ### Process
-- Audio file is loaded from filesystem
+- FFmpeg normalization (16kHz mono PCM WAV)
+- Temporary processing file created
+- Original audio never modified
+
+### Output
+- Normalized WAV ready for transcription
+- Temporary file deleted after processing
+
+---
+
+## 3.3 Speech-to-Text (faster-whisper)
+
+### Tool
+- faster-whisper (not openai-whisper)
+
+### Model Configuration
+- Default model: `small`
+- Configurable via `WHISPER_MODEL` environment variable
+- Supported values: tiny, base, small, medium, large-v3
+- Model downloads automatically on first use
+
+### Process
+- Normalized audio is loaded from temporary processing file
 - Speech is converted into timestamped text
-- Optional speaker segmentation applied
+- Language detection is automatic
+- Raw Whisper output is preserved as JSON on filesystem
 
 ### Output
 Structured transcript:
@@ -71,21 +94,30 @@ Structured transcript:
 ```json id="whisper-out"
 [
   {
-    "speaker": "Speaker 1",
+    "speaker": "Speaker Unknown",
     "start": 0.0,
     "end": 5.2,
     "text": "We need to finalize the report by Friday."
   }
 ]
-````
+```
 
 ### Stored In
 
-* `TranscriptSegments` table
+* `Transcript` table (metadata)
+* `TranscriptSegments` table (segments)
+* Raw JSON at `{MEDIA_ROOT}/transcriptions/raw/{meeting_id}/raw_whisper_output.json`
+
+### Retry Policy
+
+- Maximum retries: 3
+- Strategy: Exponential backoff
+- Delays: 30s → 60s → 120s
+- After final failure: status = FAILED, error message stored
 
 ---
 
-## 3.3 Transcript Structuring
+## 3.4 Transcript Structuring
 
 ### Process
 
@@ -99,7 +131,7 @@ Structured transcript:
 
 ---
 
-## 3.4 AI Analysis (Gemini)
+## 3.5 AI Analysis (Gemini)
 
 ### Tool
 
@@ -151,7 +183,7 @@ Gemini is instructed to extract:
 
 ---
 
-## 3.5 Validation Layer (Critical Stage)
+## 3.6 Validation Layer (Critical Stage)
 
 Before saving AI output:
 
@@ -171,7 +203,7 @@ Before saving AI output:
 
 ---
 
-## 3.6 Persistence Layer
+## 3.7 Persistence Layer
 
 Validated outputs are stored:
 
@@ -188,12 +220,25 @@ Validated outputs are stored:
 
 Workers handle:
 
-* Audio transcription (Whisper execution)
+* Audio retrieval
+* Audio preprocessing (normalization, format conversion)
+* Audio transcription (faster-whisper execution)
+* Transcript generation
+* Segment creation
+* Validation
+* Persistence
+* Retry handling
 * AI inference calls (Gemini API)
 * Data transformation
 * Validation execution
 * Database writes
 * Notification triggering
+
+Workers must NOT:
+
+* Contain frontend logic
+* Bypass Django ORM rules
+* Write directly to unrelated services
 
 ---
 
@@ -204,9 +249,17 @@ Celery Task Triggered
     ↓
 Load Audio File
     ↓
-Whisper Transcription
+Audio Normalization (FFmpeg)
+    ↓
+faster-whisper Transcription
+    ↓
+Save Raw JSON Output
+    ↓
+Create Transcript Record
     ↓
 Store TranscriptSegments
+    ↓
+Set AI_PENDING
     ↓
 Send Transcript to Gemini
     ↓
@@ -236,8 +289,9 @@ Send Notifications
 ## 6. Error Handling
 
 ### Whisper Failures
-- Retry transcription (max 3 attempts)
-- Mark meeting as `transcript_failed`
+- Retry transcription (max 3 attempts with exponential backoff: 30s, 60s, 120s)
+- Mark meeting as FAILED
+- Store error message in processing_error field
 
 ### Gemini Failures
 - Retry API call with exponential backoff
@@ -278,7 +332,7 @@ This ensures full auditability of AI decisions.
 
 The EchoTask AI pipeline is designed as a strict multi-stage transformation system:
 
-- Whisper converts speech → text
+- faster-whisper converts speech → text
 - Gemini converts text → structured intelligence
 - Backend validates all outputs
 - Celery orchestrates execution

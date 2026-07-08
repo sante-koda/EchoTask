@@ -42,6 +42,8 @@ INSTALLED_APPS = [
     "apps.insights",
     "apps.notifications",
     "rest_framework_simplejwt.token_blacklist",
+    "django_celery_results",
+    "django_celery_beat",
 ]
 
 MIDDLEWARE = [

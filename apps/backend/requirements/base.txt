@@ -9,3 +9,17 @@ drf-spectacular==0.28.0
 gunicorn==23.0.0
 python-dotenv==1.1.0
 djangorestframework-simplejwt==5.5.0
+
+# AI Transcription
+faster-whisper==1.1.1
+torch
+torchaudio
+
+# Audio Processing
+ffmpeg-python
+
+# Background Processing
+celery
+redis
+django-celery-results
+django-celery-beat

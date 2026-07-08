@@ -29,6 +29,8 @@ class Meeting(models.Model):
         UPLOADED = "uploaded", "Uploaded"
         QUEUED = "queued", "Queued"
         TRANSCRIBING = "transcribing", "Transcribing"
+        TRANSCRIBED = "transcribed", "Transcribed"
+        AI_PENDING = "ai_pending", "AI Pending"
         ANALYZING = "analyzing", "Analyzing"
         COMPLETED = "completed", "Completed"
         FAILED = "failed", "Failed"
@@ -36,8 +38,12 @@ class Meeting(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     title = models.CharField(max_length=200)
     description = models.TextField(max_length=5000, blank=True, default="")
-    meeting_type = models.CharField(max_length=20, choices=MeetingType.choices, default=MeetingType.INSTANT)
-    status = models.CharField(max_length=20, choices=Status.choices, default=Status.DRAFT)
+    meeting_type = models.CharField(
+        max_length=20, choices=MeetingType.choices, default=MeetingType.INSTANT
+    )
+    status = models.CharField(
+        max_length=20, choices=Status.choices, default=Status.DRAFT
+    )
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="meetings"
     )
@@ -76,3 +82,59 @@ class Meeting(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class Transcript(models.Model):
+    class Status(models.TextChoices):
+        QUEUED = "queued", "Queued"
+        TRANSCRIBING = "transcribing", "Transcribing"
+        COMPLETED = "completed", "Completed"
+        FAILED = "failed", "Failed"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    meeting = models.ForeignKey(
+        Meeting, on_delete=models.CASCADE, related_name="transcripts"
+    )
+    status = models.CharField(
+        max_length=20, choices=Status.choices, default=Status.QUEUED
+    )
+    language = models.CharField(max_length=10, blank=True, default="")
+    detected_language_probability = models.FloatField(null=True, blank=True)
+    whisper_model = models.CharField(max_length=50, blank=True, default="")
+    transcription_version = models.IntegerField(default=1)
+    duration_seconds = models.FloatField(null=True, blank=True)
+    processing_started_at = models.DateTimeField(null=True, blank=True)
+    processing_completed_at = models.DateTimeField(null=True, blank=True)
+    processing_duration_seconds = models.FloatField(null=True, blank=True)
+    average_confidence = models.FloatField(null=True, blank=True)
+    raw_whisper_output_path = models.CharField(max_length=1000, blank=True, default="")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "transcripts"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Transcript for {self.meeting_id}"
+
+
+class TranscriptSegment(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    transcript = models.ForeignKey(
+        Transcript, on_delete=models.CASCADE, related_name="segments"
+    )
+    segment_index = models.IntegerField()
+    start_time = models.FloatField()
+    end_time = models.FloatField()
+    text = models.TextField()
+    speaker_label = models.CharField(max_length=100, default="Speaker Unknown")
+    confidence = models.FloatField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "transcript_segments"
+        ordering = ["segment_index"]
+
+    def __str__(self):
+        return f"Segment {self.segment_index} for {self.transcript_id}"
