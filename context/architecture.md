@@ -21,7 +21,7 @@ Audio → Transcription → AI Understanding → Structured Data → Execution
 | Frontend            | Next.js 15 (React)            | User interface (meetings, tasks, dashboards) |
 | Backend API         | Django + Django REST Framework | Core business logic and API layer |
 | AI Processing       | Google Gemini API             | Meeting intelligence extraction |
-| Speech-to-Text      | OpenAI Whisper                | Audio transcription |
+| Speech-to-Text      | faster-whisper                | Audio transcription |
 | Background Jobs     | Celery                        | Async processing pipeline |
 | Message Broker      | Redis                         | Queue + caching layer |
 | Database            | PostgreSQL                   | Structured data storage |
@@ -99,9 +99,13 @@ Stores:
 - Raw meeting audio recordings
 - Uploaded video files (if any)
 - Temporary processing files
+- Raw Whisper JSON output (preserved for debugging, model comparison, audit)
 - Exported summaries (PDF / Markdown)
 
-> Note: Only file paths are stored in the database.
+> Database stores: transcript metadata, transcript segments, transcription statistics
+> Filesystem stores: original audio, raw Whisper JSON
+
+> Note: Only stored file paths are tracked in the database; file content lives on the filesystem.
 
 ---
 
@@ -158,15 +162,19 @@ EchoTask uses a Celery-driven asynchronous pipeline.
 
 Meeting Audio Upload
 ↓
-Django Backend
+Filesystem Storage
 ↓
-File Storage (University Server)
+Celery Queue
 ↓
-Celery Task Trigger
+Audio Normalization
 ↓
-Whisper STT Processing
+faster-whisper Worker
 ↓
 Transcript Generation
+↓
+TranscriptSegment Storage
+↓
+AI_PENDING
 ↓
 Gemini AI Analysis
 ↓
@@ -189,7 +197,11 @@ Extraction:
 
 ### 6.2 Worker Responsibilities
 
-- Audio transcription (Whisper)
+- Audio preprocessing (normalization, format conversion)
+- Audio transcription (faster-whisper)
+- Transcript generation
+- TranscriptSegment creation
+- Transcription retry handling
 - AI inference (Gemini)
 - Task extraction and structuring
 - Data validation before persistence
@@ -272,7 +284,7 @@ Core Apps (Meetings, Tasks, Users)
 ↓
 Celery Workers
 ↓
-Whisper + Gemini AI Services
+faster-whisper + Gemini AI Services
 ↓
 PostgreSQL + File Storage
 

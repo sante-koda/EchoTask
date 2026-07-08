@@ -87,6 +87,13 @@ These standards define how code must be written, structured, and maintained acro
 * No AI output is persisted without validation.
 * AI must never directly write to the database.
 
+## AI Service Rules
+
+* AI models are accessed through service layers.
+* Workers do not contain model configuration.
+* Environment variables control AI settings.
+* AI output requires validation before persistence.
+
 ---
 
 # Background Job Standards
@@ -121,6 +128,12 @@ These standards define how code must be written, structured, and maintained acro
 * File uploads must be validated (size, type, format).
 * Audio files must be immutable after upload.
 * Directory structure must be consistent across environments.
+
+## Storage Rules
+
+* Raw AI outputs must be preserved when useful (e.g., raw Whisper JSON for debugging/model comparison).
+* Temporary processing files must be deleted after processing.
+* Storage access must use backend services.
 
 ---
 

@@ -21,7 +21,7 @@ The database is built on PostgreSQL and accessed exclusively through the Django 
 
 ```
 
-Users → Meetings → TranscriptSegments → MeetingInsights → Tasks → TaskAssignments
+Users → Meetings → Transcript → TranscriptSegments → MeetingInsights → Tasks → TaskAssignments
 ↓
 Notifications
 
@@ -67,22 +67,49 @@ Represents a single meeting session.
 
 ---
 
-## 3.3 TranscriptSegments
+## 3.3 Transcript
+
+Stores metadata for a single transcription run of a meeting.
+
+| Field | Type | Description |
+|------|------|-------------|
+| id | UUID | Primary key |
+| meeting_id | FK (Meetings) | Related meeting |
+| status | enum | queued / transcribing / completed / failed |
+| language | string | Detected language code (e.g. "en") |
+| detected_language_probability | float | Confidence in language detection |
+| whisper_model | string | Whisper model used (e.g. "small") |
+| transcription_version | int | Version number of the transcription |
+| duration_seconds | float | Total duration of transcribed audio |
+| processing_started_at | timestamp | When transcription began |
+| processing_completed_at | timestamp | When transcription finished |
+| processing_duration_seconds | float | Wall-clock processing time |
+| average_confidence | float | Average confidence across all segments |
+| raw_whisper_output_path | string | Path to raw Whisper JSON output |
+| created_at | timestamp | Record creation time |
+| updated_at | timestamp | Last update time |
+
+---
+
+## 3.4 TranscriptSegment
 
 Stores structured transcript data with timestamps.
 
 | Field | Type | Description |
 |------|------|-------------|
 | id | UUID | Primary key |
-| meeting_id | FK (Meetings) | Related meeting |
-| speaker_label | string | Speaker identifier |
-| content | text | Spoken text |
-| start_time | float | Start timestamp |
-| end_time | float | End timestamp |
+| transcript_id | FK (Transcript) | Related transcript |
+| segment_index | int | Chronological order within transcript |
+| speaker_label | string | Speaker identifier (default: "Speaker Unknown") |
+| text | text | Spoken text |
+| start_time | float | Start timestamp (seconds) |
+| end_time | float | End timestamp (seconds) |
+| confidence | float | Per-segment confidence score |
+| created_at | timestamp | Record creation time |
 
 ---
 
-## 3.4 MeetingInsights
+## 3.5 MeetingInsights
 
 AI-generated structured understanding of meetings.
 
@@ -99,7 +126,7 @@ AI-generated structured understanding of meetings.
 
 ---
 
-## 3.5 Tasks
+## 3.6 Tasks
 
 Represents actionable items extracted from meetings.
 
@@ -118,7 +145,7 @@ Represents actionable items extracted from meetings.
 
 ---
 
-## 3.6 TaskAssignments
+## 3.7 TaskAssignments
 
 Tracks assignment history and changes.
 
@@ -131,7 +158,7 @@ Tracks assignment history and changes.
 
 ---
 
-## 3.7 Notifications
+## 3.8 Notifications
 
 System notifications for users.
 
@@ -151,7 +178,8 @@ System notifications for users.
 ### Key Relationships
 
 - A User can own many Meetings
-- A Meeting has many TranscriptSegments
+- A Meeting has one or more Transcripts
+- A Transcript has many TranscriptSegments
 - A Meeting generates one or more MeetingInsights
 - A Meeting generates many Tasks
 - A Task belongs to exactly one Meeting
@@ -167,7 +195,8 @@ System notifications for users.
 - Every Task MUST reference a TranscriptSegment
 - Meetings cannot exist without an owner
 - Tasks without meeting reference are invalid
-- TranscriptSegments must belong to one meeting only
+- Transcript must belong to one meeting only
+- TranscriptSegments must belong to one transcript only
 - AI-generated data must be validated before insertion
 
 ---
@@ -176,7 +205,8 @@ System notifications for users.
 
 To optimize performance:
 
-- Index `meeting_id` in all related tables
+- Index `meeting_id` in Transcript, MeetingInsights, Tasks tables
+- Index `transcript_id` in TranscriptSegments
 - Index `user_id` in Tasks and Notifications
 - Index `created_at` for time-based queries
 - Full-text index on:
@@ -212,11 +242,17 @@ AI-generated fields are stored in structured format:
 
 1. Meeting is created
 2. Audio is uploaded
-3. TranscriptSegments are generated
-4. AI processes transcript
-5. MeetingInsights and Tasks are created
-6. Notifications are sent
-7. Meeting becomes read-only (immutable state)
+3. Audio is queued for transcription
+4. Celery worker normalizes audio
+5. faster-whisper generates transcript
+6. Raw Whisper JSON is saved to filesystem
+7. Transcript record is created
+8. TranscriptSegments are persisted
+9. Meeting status set to AI_PENDING
+10. AI processes transcript
+11. MeetingInsights and Tasks are created
+12. Notifications are sent
+13. Meeting becomes read-only (immutable state)
 
 ---
 

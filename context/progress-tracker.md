@@ -4,7 +4,7 @@ Update this file after every meaningful implementation change.
 
 ## Current Phase
 
-- Unit 06: TBD
+- Unit 07: TBD
 
 ## Current Goal
 
@@ -17,14 +17,11 @@ Update this file after every meaningful implementation change.
 - Unit 03: Authentication System + App Shell
 - Unit 04: Meeting Creation & List — meeting model, CRUD endpoints, meeting dashboard with cards/search/filter/pagination, and New Meeting dialog
 - Unit 05: Audio Upload + Meeting Session Storage — Meeting model extended with upload fields, upload validation service (MIME type, size, corruption checks via python-magic/mutagen), upload API endpoint (POST /api/meetings/{id}/upload/), Celery processing pipeline (queued→transcribing→analyzing→completed), 6 frontend upload components (UploadDropzone, UploadProgress, FileInformation, ProcessingStatusBadge, ProcessingTimeline, AudioUploadCard), Meeting Detail page with upload integration, media serving configured, backend dependencies (python-magic, mutagen, Pillow) and frontend dependencies (react-dropzone, sonner) installed
+- Unit 06: Whisper Transcription Pipeline Parts 1 & 2 — ProcessingStatus extended with TRANSCRIBED and AI_PENDING states, Transcript model (meeting FK, status, language, whisper_model, transcription_version, duration, confidence, raw output path, timestamps), TranscriptSegment model (transcript FK, segment_index, start/end time, text, speaker_label, confidence), migration 0004 applied, workers/transcription.py dedicated Celery task with FFmpeg audio normalization (16kHz mono PCM WAV), faster-whisper integration (WHISPER_MODEL env configurable, auto language detection, raw JSON output stored at MEDIA_ROOT/transcriptions/raw/{id}/raw_whisper_output.json), Transcript + TranscriptSegment creation in atomic transaction, meeting lifecycle: UPLOADED→QUEUED→TRANSCRIBING→TRANSCRIBED→AI_PENDING, 3 retries with exponential backoff (30s/60s/120s), temp file cleanup on completion/failure, admin registration for new models, transcript API endpoints (GET /api/meetings/{id}/transcript/, GET /api/meetings/{id}/transcript/segments/, GET /api/meetings/{id}/processing-status/), dependencies added (torch, torchaudio, ffmpeg-python, django-celery-results, django-celery-beat), django_celery_results + django_celery_beat in INSTALLED_APPS, architecture docs updated, database-design.md updated, ai-pipeline.md updated, code-standards.md updated, ai-docs/system-overview.md created, CHANGELOG.md and development-roadmap.md created
 
 ## In Progress
 
 - None yet.
-
-## Next Up
-
-- Unit 06: TBD
 
 ## Unit 05 Implementation Summary
 
