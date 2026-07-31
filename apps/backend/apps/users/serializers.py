@@ -1,8 +1,12 @@
+import logging
+
 from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
 from .models import User
+
+logger = logging.getLogger(__name__)
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -37,7 +41,18 @@ class RegisterSerializer(serializers.ModelSerializer):
         user = User(**validated_data)
         user.set_password(password)
         user.save()
+        self._add_as_meeting_participant(user)
         return user
+
+    def _add_as_meeting_participant(self, user):
+        try:
+            from apps.meetings.services import MeetingService
+
+            count = MeetingService.add_assignee_to_meetings(user)
+            if count:
+                logger.info("New user %s added as participant to %d meeting(s)", user.email, count)
+        except Exception as exc:
+            logger.warning("Failed to add new user %s as participant: %s", user.email, exc)
 
 
 class LoginSerializer(serializers.Serializer):

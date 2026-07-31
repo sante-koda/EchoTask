@@ -34,3 +34,18 @@ class MeetingService:
     @staticmethod
     def can_transition_processing(from_status, to_status):
         return to_status in MeetingService.UPLOAD_TRANSITIONS.get(from_status, [])
+
+    @staticmethod
+    def add_assignee_to_meetings(user):
+        """Add a user as participant to every meeting where they are an assigned task assignee."""
+        from apps.insights.models import ExtractedTask
+
+        meeting_ids = (
+            ExtractedTask.objects.filter(assignee_email__iexact=user.email)
+            .values_list("meeting_id", flat=True)
+            .distinct()
+        )
+        meetings = Meeting.objects.filter(id__in=list(meeting_ids))
+        for meeting in meetings:
+            meeting.participants.add(user)
+        return meetings.count()

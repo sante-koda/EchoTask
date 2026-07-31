@@ -96,6 +96,7 @@ def _send_email(task, meeting, recipient_email: str, override_name: Optional[str
                 "Task assignment email sent to %s for task '%s'",
                 recipient_email, task.title,
             )
+            _add_assignee_as_participant(recipient_email, meeting)
             _update_email_status(task, ExtractedTask.EmailStatus.SENT)
             return True
         logger.warning("Email backend returned 0 for task '%s'", task.title)
@@ -104,6 +105,21 @@ def _send_email(task, meeting, recipient_email: str, override_name: Optional[str
         logger.error("Failed to send task assignment email to %s: %s", recipient_email, exc)
         _update_email_status(task, ExtractedTask.EmailStatus.FAILED)
         return False
+
+
+def _add_assignee_as_participant(recipient_email: str, meeting) -> None:
+    from apps.meetings.services import MeetingService
+    from apps.users.models import User
+
+    try:
+        user = User.objects.filter(email__iexact=recipient_email).first()
+        if not user:
+            logger.info("Assignee %s has no account yet; will add on registration", recipient_email)
+            return
+        count = MeetingService.add_assignee_to_meetings(user)
+        logger.info("Added assignee %s as participant to %d meeting(s)", recipient_email, count)
+    except Exception as exc:
+        logger.warning("Failed to add assignee %s as participant: %s", recipient_email, exc)
 
 
 def _update_email_status(task, status):
