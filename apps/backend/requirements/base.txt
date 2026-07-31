@@ -12,6 +12,8 @@ djangorestframework-simplejwt==5.5.0
 
 # Audio Processing (ffmpeg binary must also be installed on the system)
 ffmpeg-python
+python-magic
+mutagen
 
 # Background Processing
 django-celery-results

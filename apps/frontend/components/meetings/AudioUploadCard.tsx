@@ -37,7 +37,6 @@ export function AudioUploadCard({ meeting }: AudioUploadCardProps) {
         `/api/meetings/${meeting.id}/upload/`,
         formData,
         {
-          headers: { "Content-Type": "multipart/form-data" },
           onUploadProgress: (e) => {
             if (e.total) {
               setUploadProgress(Math.round((e.loaded * 100) / e.total));
