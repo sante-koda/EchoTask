@@ -19,7 +19,7 @@ def _set_refresh_cookie(response, refresh):
         key="refresh_token",
         value=str(refresh),
         httponly=True,
-        secure=not settings.DEBUG,
+        secure=settings.COOKIE_SECURE,
         samesite="Lax",
         max_age=7 * 24 * 60 * 60,
         path="/",

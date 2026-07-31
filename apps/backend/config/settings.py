@@ -20,6 +20,8 @@ SECRET_KEY = env.str("SECRET_KEY")
 DEBUG = env("DEBUG")
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 
+COOKIE_SECURE = env.bool("COOKIE_SECURE", default=not DEBUG)
+
 GROQ_API_KEY = env.str("GROQ_API_KEY", default=None)
 GROQ_MODEL = env.str("GROQ_MODEL", default="llama-3.3-70b-versatile")
 
