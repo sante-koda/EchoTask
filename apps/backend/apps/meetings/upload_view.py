@@ -6,8 +6,9 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core.permissions.meeting_permissions import CanEditMeeting
+
 from .models import Meeting
-from .permissions import IsMeetingOwnerOrAdmin
 from .upload_service import (
     UploadValidationError,
     sanitize_filename,
@@ -27,7 +28,7 @@ PROCESSING_IN_PROGRESS = {
 
 
 class MeetingUploadView(APIView):
-    permission_classes = [IsAuthenticated, IsMeetingOwnerOrAdmin]
+    permission_classes = [IsAuthenticated, CanEditMeeting]
     parser_classes = [MultiPartParser, FormParser]
 
     def get_meeting(self, meeting_id, user):

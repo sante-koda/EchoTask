@@ -1,7 +1,8 @@
 import { create } from "zustand";
 import api from "@/lib/api";
 import { setAccessToken as setToken, getAccessToken } from "@/lib/token";
-import type { ApiResponse, AuthResponseData, RegisterRequest, User } from "@/types/auth";
+import type { ApiResponse } from "@/types/api";
+import type { AuthResponseData, RegisterRequest, User } from "@/types/auth";
 
 interface AuthState {
   user: User | null;
@@ -37,6 +38,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
     setToken(payload.access);
     set({ user: payload.user, accessToken: payload.access, isAuthenticated: true, isLoading: false });
+    document.cookie = "auth_valid=true; path=/; max-age=3600; SameSite=Lax";
   },
 
   register: async (formData: RegisterRequest) => {
@@ -49,6 +51,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
     setToken(payload.access);
     set({ user: payload.user, accessToken: payload.access, isAuthenticated: true, isLoading: false });
+    document.cookie = "auth_valid=true; path=/; max-age=3600; SameSite=Lax";
   },
 
   logout: async () => {
@@ -59,6 +62,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
     setToken(null);
     set({ user: null, accessToken: null, isAuthenticated: false, isLoading: false });
+    document.cookie = "auth_valid=; path=/; max-age=0; SameSite=Lax";
   },
 
   init: async () => {
@@ -81,5 +85,6 @@ export const useAuthStore = create<AuthState>((set) => ({
   clearAuth: () => {
     setToken(null);
     set({ user: null, accessToken: null, isAuthenticated: false, isLoading: false });
+    document.cookie = "auth_valid=; path=/; max-age=0; SameSite=Lax";
   },
 }));

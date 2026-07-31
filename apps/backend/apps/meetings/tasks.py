@@ -3,6 +3,9 @@ import logging
 from celery import shared_task
 from django.utils import timezone
 
+from workers.tasks.ai_processing import (
+    process_ai_insights,  # noqa: F401 — registers task with Celery
+)
 from workers.transcription import (
     transcribe_meeting,  # noqa: F401 — registers task with Celery
 )
@@ -17,7 +20,7 @@ def process_meeting_audio(self, meeting_id):
     from .models import Meeting
 
     try:
-        meeting = Meeting.objects.select_for_update().get(id=meeting_id)
+        meeting = Meeting.objects.get(id=meeting_id)
     except Meeting.DoesNotExist:
         logger.error(f"Meeting {meeting_id} not found for processing.")
         raise self.retry(exc=Exception(f"Meeting {meeting_id} not found"))

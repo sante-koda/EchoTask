@@ -7,19 +7,19 @@ const stages = [
     icon: Music,
     title: "Audio Ingestion",
     description: "Live recording or file upload",
-    color: "from-[#2F6BFF] to-[#4C8DFF]",
+    color: "from-[#1F3D1A] to-[#8FE000]",
   },
   {
     icon: FileText,
     title: "Transcription",
     description: "Whisper speech-to-text processing",
-    color: "from-[#4C8DFF] to-[#7AA7FF]",
+    color: "from-[#2A5C24] to-[#6BB300]",
   },
   {
     icon: Brain,
     title: "AI Analysis",
     description: "Gemini intelligence extraction",
-    color: "from-[#7AA7FF] to-[#4C8DFF]",
+    color: "from-[#1F3D1A] to-[#6BB300]",
   },
   {
     icon: Database,
@@ -31,7 +31,7 @@ const stages = [
     icon: Bell,
     title: "Notifications",
     description: "Alerts and task assignments",
-    color: "from-[#2F6BFF] to-[#4C8DFF]",
+    color: "from-[#2A5C24] to-[#8FE000]",
   },
 ];
 
@@ -40,7 +40,7 @@ export function PlatformArchitectureSection() {
     <section id="architecture" className="py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-3xl font-bold text-text-primary sm:text-4xl">
+          <h2 className="font-sans text-3xl font-bold text-text-primary sm:text-4xl">
             Platform Architecture
           </h2>
           <p className="mt-4 text-lg text-text-secondary">

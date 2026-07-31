@@ -8,7 +8,7 @@ The architecture is designed around a strict pipeline:
 
 ```
 
-Audio → Transcription → AI Understanding → Structured Data → Execution
+Audio → Transcription → Transcript Storage → Transcript Timeline Viewer → AI Understanding → Structured Data → Execution
 
 ```
 
@@ -21,7 +21,7 @@ Audio → Transcription → AI Understanding → Structured Data → Execution
 | Frontend            | Next.js 15 (React)            | User interface (meetings, tasks, dashboards) |
 | Backend API         | Django + Django REST Framework | Core business logic and API layer |
 | AI Processing       | Google Gemini API             | Meeting intelligence extraction |
-| Speech-to-Text      | faster-whisper                | Audio transcription |
+| Speech-to-Text      | AssemblyAI (via API) + Whisper (local fallback) | Audio transcription |
 | Background Jobs     | Celery                        | Async processing pipeline |
 | Message Broker      | Redis                         | Queue + caching layer |
 | Database            | PostgreSQL                   | Structured data storage |
@@ -49,6 +49,8 @@ Audio → Transcription → AI Understanding → Structured Data → Execution
 - tasks
 - insights
 - notifications
+- settings
+- integrations (Google OAuth, token storage)
 
 /services
 → External integrations (Gemini, Whisper, processing logic)
@@ -72,6 +74,15 @@ Audio → Transcription → AI Understanding → Structured Data → Execution
 - AI services are accessed only through service layer
 - File storage access must be handled by backend services only
 
+### Frontend Responsibilities
+
+Frontend responsibilities include:
+- transcript rendering
+- timestamp navigation
+- audio synchronization
+- transcript search
+- playback interaction
+
 ---
 
 ## 4. Storage Model
@@ -81,7 +92,7 @@ Audio → Transcription → AI Understanding → Structured Data → Execution
 Stores:
 - Users and authentication data
 - Meetings metadata
-- Transcript segments (timestamped text)
+- Transcript segments (timestamped text) — primary frontend interaction unit
 - AI-generated insights:
   - tasks
   - decisions
@@ -90,6 +101,21 @@ Stores:
 - Task assignments and statuses
 - Notifications
 - Audit logs
+- User preferences (appearance, notifications, meeting, AI)
+- Connected OAuth accounts (Google tokens — access/refresh tokens NEVER exposed via API)
+- External meetings (synced from Google Calendar)
+
+Transcript segments are the primary unit of transcript interaction:
+
+```
+Transcript
+↓
+TranscriptSegment
+↓
+Timeline UI
+↓
+Audio Synchronization
+```
 
 ---
 
@@ -99,11 +125,11 @@ Stores:
 - Raw meeting audio recordings
 - Uploaded video files (if any)
 - Temporary processing files
-- Raw Whisper JSON output (preserved for debugging, model comparison, audit)
+- Raw transcription JSON output (preserved for debugging, model comparison, audit)
 - Exported summaries (PDF / Markdown)
 
 > Database stores: transcript metadata, transcript segments, transcription statistics
-> Filesystem stores: original audio, raw Whisper JSON
+> Filesystem stores: original audio, raw transcription JSON
 
 > Note: Only stored file paths are tracked in the database; file content lives on the filesystem.
 
@@ -117,6 +143,7 @@ Stores:
 - AI processing intermediate results
 - Session data
 - Rate limiting counters
+- OAuth state values (per-request CSRF protection for OAuth flow)
 
 ---
 
@@ -166,11 +193,15 @@ Filesystem Storage
 ↓
 Celery Queue
 ↓
-Audio Normalization
+Audio Chunking (if needed)
 ↓
-faster-whisper Worker
-↓
-Transcript Generation
+TranscriptionManager
+│
+├── AssemblyAI Provider (Primary)
+│   ↓ (on failure)
+└── Whisper Provider (Fallback)
+    ↓
+Transcript Merge (if chunked)
 ↓
 TranscriptSegment Storage
 ↓
@@ -197,9 +228,9 @@ Extraction:
 
 ### 6.2 Worker Responsibilities
 
-- Audio preprocessing (normalization, format conversion)
-- Audio transcription (faster-whisper)
-- Transcript generation
+- Audio preprocessing (normalization, format conversion, chunking)
+- Audio transcription (AssemblyAI API with local Whisper fallback)
+- Transcript generation and merge (if chunked)
 - TranscriptSegment creation
 - Transcription retry handling
 - AI inference (Gemini)
@@ -284,7 +315,7 @@ Core Apps (Meetings, Tasks, Users)
 ↓
 Celery Workers
 ↓
-faster-whisper + Gemini AI Services
+AssemblyAI + Gemini AI Services
 ↓
 PostgreSQL + File Storage
 

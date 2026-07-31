@@ -251,6 +251,23 @@ These standards define how code must be written, structured, and maintained acro
 
 ---
 
+# Frontend Component Rules
+
+- Transcript UI components remain modular
+- Audio state must not be duplicated
+- API communication occurs through existing data hooks
+- Components must remain reusable
+
+---
+
+# State Management Rules
+
+- Playback state belongs to transcript container
+- Child components receive state through props
+- Avoid duplicated synchronization logic
+
+---
+
 # Architectural Principles
 
 * Meeting is the single source of truth.

@@ -29,9 +29,13 @@ class Meeting(models.Model):
         UPLOADED = "uploaded", "Uploaded"
         QUEUED = "queued", "Queued"
         TRANSCRIBING = "transcribing", "Transcribing"
+        TRANSCRIPTION_SUBMITTED = "transcription_submitted", "Transcription Submitted"
+        TRANSCRIPTION_PROCESSING = "transcription_processing", "Transcription Processing"
         TRANSCRIBED = "transcribed", "Transcribed"
         AI_PENDING = "ai_pending", "AI Pending"
         ANALYZING = "analyzing", "Analyzing"
+        VALIDATING = "validating", "Validating"
+        INSIGHTS_READY = "insights_ready", "Insights Ready"
         COMPLETED = "completed", "Completed"
         FAILED = "failed", "Failed"
 
@@ -45,7 +49,7 @@ class Meeting(models.Model):
         max_length=20, choices=Status.choices, default=Status.DRAFT
     )
     created_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="meetings"
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="meetings"
     )
     scheduled_start = models.DateTimeField(null=True, blank=True)
     scheduled_end = models.DateTimeField(null=True, blank=True)
@@ -64,13 +68,19 @@ class Meeting(models.Model):
         max_length=20, choices=UploadStatus.choices, default=UploadStatus.NONE
     )
     processing_status = models.CharField(
-        max_length=20, choices=ProcessingStatus.choices, default=ProcessingStatus.NONE
+        max_length=30, choices=ProcessingStatus.choices, default=ProcessingStatus.NONE
     )
     uploaded_at = models.DateTimeField(null=True, blank=True)
     processing_started_at = models.DateTimeField(null=True, blank=True)
     processing_completed_at = models.DateTimeField(null=True, blank=True)
     processing_error = models.TextField(blank=True, default="")
-    last_processing_stage = models.CharField(max_length=20, blank=True, default="")
+    last_processing_stage = models.CharField(max_length=30, blank=True, default="")
+    assemblyai_transcript_id = models.CharField(max_length=255, blank=True, default="")
+    participants = models.ManyToManyField(
+        settings.AUTH_USER_MODEL,
+        blank=True,
+        related_name="participated_meetings",
+    )
 
     class Meta:
         db_table = "meetings"
@@ -78,6 +88,9 @@ class Meeting(models.Model):
         indexes = [
             models.Index(fields=["processing_status"]),
             models.Index(fields=["upload_status"]),
+            models.Index(fields=["created_by"]),
+            models.Index(fields=["status"]),
+            models.Index(fields=["created_at"]),
         ]
 
     def __str__(self):
@@ -114,6 +127,9 @@ class Transcript(models.Model):
     class Meta:
         db_table = "transcripts"
         ordering = ["-created_at"]
+        indexes = [
+            models.Index(fields=["meeting"]),
+        ]
 
     def __str__(self):
         return f"Transcript for {self.meeting_id}"
@@ -135,6 +151,9 @@ class TranscriptSegment(models.Model):
     class Meta:
         db_table = "transcript_segments"
         ordering = ["segment_index"]
+        indexes = [
+            models.Index(fields=["transcript"]),
+        ]
 
     def __str__(self):
         return f"Segment {self.segment_index} for {self.transcript_id}"

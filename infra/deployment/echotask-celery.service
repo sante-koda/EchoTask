@@ -1,0 +1,15 @@
+[Unit]
+Description=EchoTask Celery Worker
+After=network.target redis-server.service
+
+[Service]
+User=ictlab
+Group=ictlab
+WorkingDirectory=/var/www/bict.com/bict2026_projects/finalyearprojects/EchoTask/apps/backend
+EnvironmentFile=/var/www/bict.com/bict2026_projects/finalyearprojects/EchoTask/.env
+ExecStart=/var/www/bict.com/bict2026_projects/finalyearprojects/EchoTask/apps/backend/venv/bin/celery -A config worker -l info -Q celery,transcription
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

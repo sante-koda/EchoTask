@@ -7,7 +7,7 @@ from .models import Meeting, Transcript, TranscriptSegment
 class MeetingAdmin(admin.ModelAdmin):
     list_display = (
         "title", "meeting_type", "status", "upload_status",
-        "processing_status", "created_by", "created_at",
+        "processing_status", "assemblyai_transcript_id", "created_by", "created_at",
     )
     list_filter = ("meeting_type", "status", "upload_status", "processing_status")
     search_fields = ("title", "description")

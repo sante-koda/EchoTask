@@ -40,7 +40,7 @@ export function WorkflowSection() {
     <section id="how-it-works" className="py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-3xl font-bold text-text-primary sm:text-4xl">
+          <h2 className="font-sans text-3xl font-bold text-text-primary sm:text-4xl">
             From conversation to execution
           </h2>
           <p className="mt-4 text-lg text-text-secondary">
@@ -53,7 +53,7 @@ export function WorkflowSection() {
           {steps.map((step, i) => (
             <div
               key={step.title}
-              className="group relative rounded-xl border border-border-primary bg-surface-1 p-6 shadow-sm transition-all duration-200 hover:shadow-md hover:border-border-strong"
+              className="group relative rounded-xl border border-border-primary bg-surface-1 p-6 shadow-sm transition-all duration-200 hover:shadow-md hover:border-border-primary"
             >
               <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-accent-soft text-accent-primary transition-colors group-hover:bg-accent-primary group-hover:text-white">
                 <step.icon className="h-6 w-6" />
@@ -62,7 +62,7 @@ export function WorkflowSection() {
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-primary text-[10px] font-bold text-white">
                   {i + 1}
                 </span>
-                <h3 className="font-display text-lg font-semibold text-text-primary">
+                <h3 className="font-sans text-lg font-semibold text-text-primary">
                   {step.title}
                 </h3>
               </div>

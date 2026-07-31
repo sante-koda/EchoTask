@@ -1,13 +1,18 @@
+import logging
+
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, serializers, status, viewsets
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
+from apps.core.permissions.meeting_permissions import CanViewMeeting, CanEditMeeting, CanDeleteMeeting
+
 from .models import Meeting
-from .permissions import IsMeetingOwnerOrAdmin
 from .serializers import MeetingSerializer
 from .services import MeetingService
+
+logger = logging.getLogger(__name__)
 
 
 class MeetingPagination(PageNumberPagination):
@@ -18,19 +23,27 @@ class MeetingPagination(PageNumberPagination):
 
 class MeetingViewSet(viewsets.ModelViewSet):
     serializer_class = MeetingSerializer
-    permission_classes = [IsAuthenticated, IsMeetingOwnerOrAdmin]
+    permission_classes = [IsAuthenticated, CanViewMeeting]
     pagination_class = MeetingPagination
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
-    filterset_fields = ["status"]
+    filterset_fields = {
+        "status": ["exact"],
+        "processing_status": ["exact", "in"],
+    }
     search_fields = ["title"]
     ordering_fields = ["created_at", "title", "scheduled_start"]
     ordering = ["-created_at"]
 
     def get_queryset(self):
-        user = self.request.user
-        if user.role == "admin":
-            return Meeting.objects.all()
-        return Meeting.objects.filter(created_by=user)
+        from services.access_control import accessible_meetings
+        return accessible_meetings(self.request.user)
+
+    def get_permissions(self):
+        if self.action in ("update", "partial_update"):
+            return [IsAuthenticated(), CanEditMeeting()]
+        if self.action == "destroy":
+            return [IsAuthenticated(), CanDeleteMeeting()]
+        return super().get_permissions()
 
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
@@ -72,7 +85,9 @@ class MeetingViewSet(viewsets.ModelViewSet):
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
         self.check_object_permissions(request, instance)
+        meeting_id = instance.id
         instance.delete()
+        logger.info("API_SUCCESS action=meeting_deleted meeting_id=%s user=%s", meeting_id, request.user.id)
         return Response(
             {"success": True, "data": None, "error": None},
             status=status.HTTP_204_NO_CONTENT,

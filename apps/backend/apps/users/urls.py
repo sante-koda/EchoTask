@@ -9,3 +9,7 @@ urlpatterns = [
     path("refresh/", views.RefreshView.as_view(), name="auth-refresh"),
     path("me/", views.MeView.as_view(), name="auth-me"),
 ]
+
+user_urlpatterns = [
+    path("", views.UserListView.as_view(), name="user-list"),
+]

@@ -3,39 +3,64 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --theme-bg-primary: #F7FAFF;
-  --theme-bg-secondary: #EEF4FF;
-  --theme-surface-1: #FFFFFF;
-  --theme-surface-2: #EAF0FF;
-  --theme-text-primary: #0B1220;
-  --theme-text-secondary: #4A5A73;
-  --theme-border-primary: #D6E2FF;
-  --theme-border-strong: #A9BCEB;
-  --theme-accent-primary: #2F6BFF;
-  --theme-accent-hover: #1F55D6;
-  --theme-accent-soft: #DCE7FF;
-  --theme-success: #1FA971;
-  --theme-warning: #F5A524;
-  --theme-error: #E5484D;
-  --theme-info: #2D7FF9;
+  --theme-bg-primary: #faf8ff;
+  --theme-bg-secondary: #d7d9ec;
+  --theme-surface-1: #ffffff;
+  --theme-surface-2: #f3f2ff;
+  --theme-surface-3: #ebedff;
+  --theme-text-primary: #181b28;
+  --theme-text-secondary: #434654;
+  --theme-border-primary: #737685;
+  --theme-border-soft: #c3c6d6;
+  --theme-accent-primary: #8FE000;
+  --theme-accent-hover: #6BB300;
+  --theme-accent-soft: #F2FFE0;
+  --theme-success: #00D4A4;
+  --theme-success-soft: #d4f7ec;
+  --theme-warning: #C37D0D;
+  --theme-warning-soft: #fff0d6;
+  --theme-error: #ba1a1a;
+  --theme-error-soft: #ffdad6;
+  --theme-info: #2E7D32;
+  --theme-info-soft: #E8F5E9;
+
+  --theme-bg-page: #EEF0F2;
+  --theme-primary-green: #8FE000;
+  --theme-dark-green-start: #1F3D1A;
+  --theme-dark-green-end: #0D1F0B;
+  --theme-text-heading: #1A1A1A;
+  --theme-text-muted: #8A8F98;
+  --theme-positive: #3DBE64;
+  --theme-negative: #E5484D;
+  --theme-dark-pill: #141414;
+  --theme-border-light: #EDEEF0;
 }
 
 .dark {
-  --theme-bg-primary: #0B1220;
-  --theme-bg-secondary: #101A2E;
-  --theme-surface-1: #14213D;
-  --theme-surface-2: #1A2A4A;
-  --theme-text-primary: #EAF1FF;
-  --theme-text-secondary: #A9B7D0;
-  --theme-border-primary: #223555;
-  --theme-border-strong: #2F4A78;
-  --theme-accent-primary: #4C8DFF;
-  --theme-accent-hover: #2F6BFF;
-  --theme-accent-soft: #1B2D52;
+  --theme-bg-primary: #0e1320;
+  --theme-bg-secondary: #12172a;
+  --theme-surface-1: #1a1f32;
+  --theme-surface-2: #22273b;
+  --theme-surface-3: #2a2f45;
+  --theme-text-primary: #eff0ff;
+  --theme-text-secondary: #b3b8d0;
+  --theme-border-primary: #3b405a;
+  --theme-border-soft: #2e334c;
+  --theme-accent-primary: #8FE000;
+  --theme-accent-hover: #A0E820;
+  --theme-accent-soft: #1A2E10;
   --theme-success: #2EE59D;
+  --theme-success-soft: #0d3324;
   --theme-warning: #FFB020;
-  --theme-error: #FF5A5F;
-  --theme-info: #4DA3FF;
+  --theme-warning-soft: #33280a;
+  --theme-error: #ff5a5f;
+  --theme-error-soft: #331515;
+  --theme-info: #66BB6A;
+  --theme-info-soft: #0d2410;
+  --theme-bg-page: #12151d;
+  --theme-text-heading: #f0f2f7;
+  --theme-text-muted: #9aa1ad;
+  --theme-border-light: #262b36;
 }
 
 @theme inline {
@@ -43,41 +68,66 @@
   --color-bg-secondary: var(--theme-bg-secondary);
   --color-surface-1: var(--theme-surface-1);
   --color-surface-2: var(--theme-surface-2);
+  --color-surface-3: var(--theme-surface-3);
   --color-text-primary: var(--theme-text-primary);
   --color-text-secondary: var(--theme-text-secondary);
   --color-border-primary: var(--theme-border-primary);
-  --color-border-strong: var(--theme-border-strong);
+  --color-border-soft: var(--theme-border-soft);
   --color-accent-primary: var(--theme-accent-primary);
   --color-accent-hover: var(--theme-accent-hover);
   --color-accent-soft: var(--theme-accent-soft);
   --color-success: var(--theme-success);
+  --color-success-soft: var(--theme-success-soft);
   --color-warning: var(--theme-warning);
+  --color-warning-soft: var(--theme-warning-soft);
   --color-error: var(--theme-error);
+  --color-error-soft: var(--theme-error-soft);
   --color-info: var(--theme-info);
-  --color-ai-accent: #4C8DFF;
-  --color-ai-glow: rgba(76, 141, 255, 0.35);
-  --color-ai-soft: #1B2D52;
+  --color-info-soft: var(--theme-info-soft);
+  --color-ai-accent: var(--theme-accent-primary);
+  --color-ai-soft: var(--theme-accent-soft);
+
+  --color-bg-page: var(--theme-bg-page);
+  --color-primary-green: var(--theme-primary-green);
+  --color-dark-green-start: var(--theme-dark-green-start);
+  --color-dark-green-end: var(--theme-dark-green-end);
+  --color-text-heading: var(--theme-text-heading);
+  --color-text-muted: var(--theme-text-muted);
+  --color-positive: var(--theme-positive);
+  --color-negative: var(--theme-negative);
+  --color-dark-pill: var(--theme-dark-pill);
+  --color-border-light: var(--theme-border-light);
+  --color-gradient-start: var(--theme-dark-green-start);
+  --color-gradient-end: var(--theme-primary-green);
 
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-  --font-display: 'Sora', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Playfair Display', 'Georgia', ui-serif, serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', ui-monospace, monospace;
 
+  --radius-xs: 4px;
   --radius-sm: 6px;
-  --radius-md: 10px;
+  --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 24px;
-  --radius-full: 999px;
+  --radius-full: 9999px;
 
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
-  --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.12);
-  --shadow-lg: 0 12px 30px rgba(0, 0, 0, 0.18);
-  --shadow-ai: 0 0 20px rgba(76, 141, 255, 0.25);
+  --ease-out-soft: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
-  --gradient-primary: linear-gradient(135deg, #2F6BFF, #4C8DFF);
-  --gradient-deep: linear-gradient(135deg, #0B1220, #14213D);
-  --gradient-glow: radial-gradient(circle, rgba(76, 141, 255, 0.25), transparent);
-  --gradient-success: linear-gradient(135deg, #1FA971, #2EE59D);
-  --gradient-ai: linear-gradient(135deg, #4C8DFF, #7AA7FF);
+  --shadow-none: 0 0 transparent;
+  --shadow-subtle: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-sm: 0 1px 3px rgba(31, 61, 26, 0.06);
+  --shadow-md: 0 4px 12px rgba(31, 61, 26, 0.08);
+  --shadow-card: 0 4px 12px rgba(31, 61, 26, 0.08),
+    0 1px 3px rgba(31, 61, 26, 0.04);
+  --shadow-lg: 0 12px 30px rgba(31, 61, 26, 0.10),
+    0 4px 12px rgba(31, 61, 26, 0.06);
+  --shadow-elevated: 0 12px 30px rgba(31, 61, 26, 0.10),
+    0 4px 12px rgba(31, 61, 26, 0.06);
+  --shadow-deep: 0 24px 48px -8px rgba(31, 61, 26, 0.12),
+    0 8px 24px rgba(31, 61, 26, 0.08);
+
+  --shadow-card-soft: 0 4px 12px rgba(0, 0, 0, 0.04);
 }
 
 @layer base {
@@ -93,28 +143,68 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  :focus-visible {
+    outline: 2px solid var(--color-accent-primary);
+    outline-offset: 2px;
+  }
+
   ::selection {
     background-color: var(--color-accent-soft);
     color: var(--color-accent-primary);
   }
 }
 
-@keyframes accordion-down {
-  from {
-    height: 0;
-  }
-  to {
-    height: var(--radix-accordion-content-height);
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
+@keyframes accordion-down {
+  from { height: 0; }
+  to { height: var(--radix-accordion-content-height); }
+}
+
 @keyframes accordion-up {
+  from { height: var(--radix-accordion-content-height); }
+  to { height: 0; }
+}
+
+@keyframes fade-in-up {
   from {
-    height: var(--radix-accordion-content-height);
+    opacity: 0;
+    transform: translateY(16px);
   }
   to {
-    height: 0;
+    opacity: 1;
+    transform: translateY(0);
   }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes auto-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes signal-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
 }
 
 @utility animate-accordion-down {
@@ -123,4 +213,20 @@
 
 @utility animate-accordion-up {
   animation: accordion-up 0.2s ease-out;
+}
+
+@utility animate-fade-in-up {
+  animation: fade-in-up 0.5s var(--ease-out-soft);
+}
+
+@utility animate-scale-in {
+  animation: scale-in 0.3s var(--ease-spring);
+}
+
+@utility animate-auto-scroll {
+  animation: auto-scroll 40s linear infinite;
+}
+
+@utility animate-signal-pulse {
+  animation: signal-pulse 2s ease-in-out infinite;
 }

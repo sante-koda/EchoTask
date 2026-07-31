@@ -1,102 +1,101 @@
 "use client";
 
 import {
-  BarChart3,
   Bell,
-  ChevronLeft,
+  Calendar,
+  CircleHelp,
+  FileText,
   LayoutDashboard,
-  Menu,
-  MessageSquare,
-  Search,
-  Settings,
-  Sparkles,
+  LogOut,
+  Moon,
+  Sun,
+  Users,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { cn } from "@/lib/utils";
+import { usePathname, useRouter } from "next/navigation";
+import { useTheme } from "next-themes";
+import { useAuthStore } from "@/store/auth";
 
-const navItems = [
-  { href: "/app/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/app/meetings", label: "Meetings", icon: MessageSquare },
-  { href: "/app/tasks", label: "Tasks", icon: BarChart3 },
-  { href: "/app/insights", label: "Insights", icon: Sparkles },
+const navLinks = [
+  { href: "/app/meetings", label: "Meetings", icon: Calendar },
+  { href: "/app/tasks", label: "Tasks", icon: FileText },
+  { href: "/app/settings", label: "Settings", icon: Users },
   { href: "/app/notifications", label: "Notifications", icon: Bell },
-  { href: "/app/settings", label: "Settings", icon: Settings },
 ];
 
 export function Sidebar() {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(false);
+  const router = useRouter();
+  const { setTheme, resolvedTheme } = useTheme();
+  const logout = useAuthStore((s) => s.logout);
+
+  const handleLogout = async () => {
+    await logout();
+    router.push("/login");
+  };
 
   return (
-    <aside
-      className={cn(
-        "flex flex-col border-r border-border-primary bg-bg-secondary transition-all duration-200",
-        collapsed ? "w-16" : "w-60",
-      )}
-    >
-      <div className="flex h-16 items-center justify-between border-b border-border-primary px-4">
-        {!collapsed && (
-          <Link href="/app/dashboard" className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#2F6BFF] to-[#4C8DFF] text-xs font-bold text-white">
-              ET
-            </div>
-            <span className="font-display text-base font-bold text-text-primary">
-              EchoTask
-            </span>
-          </Link>
-        )}
-        {collapsed && (
-          <Link href="/app/dashboard" className="mx-auto">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#2F6BFF] to-[#4C8DFF] text-xs font-bold text-white">
-              ET
-            </div>
-          </Link>
-        )}
+    <aside className="fixed left-0 top-0 z-30 hidden h-full w-[72px] flex-col items-center border-r border-white/10 bg-gradient-to-b from-dark-green-start to-dark-green-end md:flex">
+      <div className="flex flex-col items-center pt-4 pb-3">
         <button
-          onClick={() => setCollapsed(!collapsed)}
-          className={cn(
-            "flex h-7 w-7 items-center justify-center rounded-md text-text-secondary hover:text-text-primary hover:bg-accent-soft/50 transition-all duration-150",
-            collapsed && "mx-auto mt-2",
-          )}
-          aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+          onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
+          className="flex flex-col items-center gap-0.5 rounded-full bg-white/10 p-2.5"
+          aria-label="Toggle theme"
         >
-          {collapsed ? <Menu className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
+          <Sun className="h-3.5 w-3.5 text-white/60" />
+          <Moon className="h-3.5 w-3.5 text-white/60" />
         </button>
       </div>
 
-      {!collapsed && (
-        <div className="border-b border-border-primary px-4 py-3">
-          <div className="flex items-center gap-2 rounded-md border border-border-primary bg-surface-1 px-3 py-2 text-sm text-text-secondary">
-            <Search className="h-4 w-4" />
-            <span>Search...</span>
-          </div>
-        </div>
-      )}
+      <div className="mt-2" />
 
-      <nav className="flex-1 space-y-1 px-3 py-4">
-        {navItems.map((item) => {
-          const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
+      <Link
+        href="/app/dashboard"
+        aria-label="Dashboard"
+        aria-current={pathname === "/app/dashboard" ? "page" : undefined}
+        className="flex items-center justify-center rounded-xl bg-[#141414] p-3"
+      >
+        <LayoutDashboard className="h-5 w-5 text-white" />
+      </Link>
+
+      <nav className="mt-6 flex flex-col items-center gap-3">
+        {navLinks.map(({ href, label, icon: Icon }) => {
+          const active = pathname.startsWith(href);
           return (
             <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-all duration-150",
-                isActive
-                  ? "bg-accent-soft text-accent-primary"
-                  : "text-text-secondary hover:text-text-primary hover:bg-accent-soft/50",
-                collapsed && "justify-center px-2",
-              )}
-              title={collapsed ? item.label : undefined}
+              key={href}
+              href={href}
+              aria-label={label}
+              aria-current={active ? "page" : undefined}
+              className="rounded-full p-2.5"
             >
-              <item.icon className="h-5 w-5 flex-shrink-0" />
-              {!collapsed && <span>{item.label}</span>}
+              <Icon
+                className={`h-5 w-5 ${
+                  active ? "text-white" : "text-white/60"
+                }`}
+              />
             </Link>
           );
         })}
       </nav>
+
+      <div className="mt-auto" />
+
+      <div className="mb-4 flex flex-col items-center gap-3">
+        <button
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 text-white/60 hover:text-white"
+          aria-label="Help"
+        >
+          <CircleHelp className="h-4 w-4" />
+        </button>
+        <button
+          onClick={handleLogout}
+          aria-label="Log out"
+          className="rounded-full p-2.5 text-white/60 hover:text-white"
+        >
+          <LogOut className="h-5 w-5" />
+        </button>
+      </div>
     </aside>
   );
 }

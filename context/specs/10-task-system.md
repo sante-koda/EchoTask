@@ -1,5 +1,7 @@
 # Unit 10 — Task System (AI-Generated Tasks)
 
+Read `context/AGENTS.md` before starting
+
 ## Goal
 
 Build the core task management system that converts validated AI-generated action items from meetings into persistent, traceable tasks linked to meetings and transcript segments.

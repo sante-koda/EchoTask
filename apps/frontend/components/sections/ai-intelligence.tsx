@@ -48,9 +48,9 @@ export function AIIntelligenceSection() {
               AI-Powered Intelligence
             </div>
 
-            <h2 className="mt-6 font-display text-3xl font-bold text-text-primary sm:text-4xl">
+            <h2 className="mt-6 font-sans text-3xl font-bold text-text-primary sm:text-4xl">
               Beyond transcription.{" "}
-              <span className="bg-gradient-to-r from-[#2F6BFF] to-[#4C8DFF] bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-[#1F3D1A] to-[#8FE000] bg-clip-text text-transparent">
                 Real understanding.
               </span>
             </h2>
@@ -72,7 +72,7 @@ export function AIIntelligenceSection() {
                     <cap.icon className={`h-5 w-5 ${cap.accent}`} />
                   </div>
                   <div>
-                    <h3 className="font-display font-semibold text-text-primary">
+                    <h3 className="font-sans font-semibold text-text-primary">
                       {cap.title}
                     </h3>
                     <p className="mt-1 text-sm text-text-secondary">
@@ -88,7 +88,7 @@ export function AIIntelligenceSection() {
             <div className="absolute inset-0 bg-gradient-glow opacity-60" />
             <div className="relative rounded-2xl border border-border-primary bg-surface-1 p-6 shadow-lg">
               <div className="flex items-center gap-3 border-b border-border-primary pb-4">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#4C8DFF] to-[#7AA7FF] text-white">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#1F3D1A] to-[#8FE000] text-white">
                   <Sparkles className="h-4 w-4" />
                 </div>
                 <div>

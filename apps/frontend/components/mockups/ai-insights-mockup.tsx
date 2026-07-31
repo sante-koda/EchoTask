@@ -8,7 +8,7 @@ export function AIInsightsMockup() {
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <div className="flex h-6 w-6 items-center justify-center rounded-md bg-gradient-to-br from-[#4C8DFF] to-[#7AA7FF]">
+        <div className="flex h-6 w-6 items-center justify-center rounded-md bg-gradient-to-br from-[#1F3D1A] to-[#8FE000]">
           <Sparkles className="h-3.5 w-3.5 text-white" />
         </div>
         <h3 className="text-sm font-semibold text-text-primary">AI Intelligence Report</h3>

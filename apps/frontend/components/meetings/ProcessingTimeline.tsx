@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Circle, Loader2, XCircle, Upload, Mic, Brain, FileText, Sparkles } from "lucide-react";
+import { CheckCircle2, Circle, Loader2, XCircle, Upload, Mic, Brain, FileText, Sparkles, Clock, Send } from "lucide-react";
 import type { ProcessingStatus } from "@/types/meeting";
 import { cn } from "@/lib/utils";
 
@@ -19,12 +19,20 @@ interface Stage {
 const stages: Stage[] = [
   { key: "uploaded", label: "Uploaded", icon: Upload, description: "File stored successfully" },
   { key: "queued", label: "Queued", icon: FileText, description: "Waiting for processing worker" },
-  { key: "transcribing", label: "Transcribing", icon: Mic, description: "Whisper AI processing audio" },
-  { key: "analyzing", label: "Analyzing", icon: Brain, description: "Gemini extracting insights" },
-  { key: "completed", label: "Completed", icon: Sparkles, description: "Ready for review" },
+  { key: "transcribing", label: "Submitting", icon: Send, description: "Submitting to AssemblyAI" },
+  { key: "transcription_submitted", label: "Submitted", icon: Clock, description: "Awaiting transcription start" },
+  { key: "transcription_processing", label: "Processing", icon: Mic, description: "AssemblyAI transcribing audio" },
+  { key: "transcribed", label: "Transcribed", icon: FileText, description: "Transcription complete" },
+  { key: "analyzing", label: "Analyzing", icon: Brain, description: "AI extracting insights" },
+  { key: "validating", label: "Validating", icon: FileText, description: "Checking AI response" },
+  { key: "insights_ready", label: "Insights Ready", icon: Sparkles, description: "AI insights available" },
 ];
 
-const statusOrder: ProcessingStatus[] = ["uploaded", "queued", "transcribing", "analyzing", "completed"];
+const statusOrder: ProcessingStatus[] = [
+  "uploaded", "queued", "transcribing", "transcription_submitted",
+  "transcription_processing", "transcribed", "analyzing",
+  "validating", "insights_ready", "completed",
+];
 
 function getStageState(status: ProcessingStatus, stageKey: ProcessingStatus, lastProcessingStage?: ProcessingStatus | ""): "done" | "current" | "pending" | "failed" {
   if (status === "none") return "pending";
@@ -41,6 +49,14 @@ function getStageState(status: ProcessingStatus, stageKey: ProcessingStatus, las
     const failedIdx = statusOrder.indexOf(status);
     if (stageIdx < failedIdx) return "done";
     if (stageIdx === failedIdx) return "current";
+    return "pending";
+  }
+  if (status === "transcription_submitted" || status === "transcription_processing") {
+    const stageIdx = statusOrder.indexOf(stageKey);
+    const statusIdx = statusOrder.indexOf(status);
+    if (statusIdx === -1) return "pending";
+    if (stageIdx < statusIdx) return "done";
+    if (stageIdx === statusIdx) return "current";
     return "pending";
   }
   const statusIdx = statusOrder.indexOf(status);

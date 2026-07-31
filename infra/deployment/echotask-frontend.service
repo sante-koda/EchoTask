@@ -1,0 +1,16 @@
+[Unit]
+Description=EchoTask Frontend (Next.js)
+After=network.target
+
+[Service]
+User=ictlab
+Group=ictlab
+WorkingDirectory=/var/www/bict.com/bict2026_projects/finalyearprojects/EchoTask/apps/frontend
+Environment=NODE_ENV=production
+Environment=NEXT_PUBLIC_API_URL=http://192.168.5.20:7272
+ExecStart=/var/www/bict.com/bict2026_projects/finalyearprojects/EchoTask/apps/frontend/node_modules/.bin/next start --hostname 127.0.0.1
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

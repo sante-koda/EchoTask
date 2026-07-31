@@ -1,5 +1,7 @@
 # Unit 12 — Notifications System Specification
 
+Read `context/AGENTS.md` before starting
+
 ## Goal
 
 Implement an event-driven notification system that automatically informs users about important EchoTask events including task assignments, approaching deadlines, overdue tasks, and completed AI meeting processing.

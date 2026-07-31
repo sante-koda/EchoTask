@@ -67,7 +67,7 @@ export function FeaturesSection() {
     <section id="features" className="py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-3xl font-bold text-text-primary sm:text-4xl">
+          <h2 className="font-sans text-3xl font-bold text-text-primary sm:text-4xl">
             Everything you need to execute
           </h2>
           <p className="mt-4 text-lg text-text-secondary">
@@ -80,12 +80,12 @@ export function FeaturesSection() {
           {features.map((feature) => (
             <div
               key={feature.title}
-              className="group rounded-xl border border-border-primary bg-surface-1 p-6 shadow-sm transition-all duration-200 hover:shadow-md hover:border-border-strong"
+              className="group rounded-xl border border-border-primary bg-surface-1 p-6 shadow-sm transition-all duration-200 hover:shadow-md hover:border-border-primary"
             >
               <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft text-accent-primary transition-colors group-hover:bg-accent-primary group-hover:text-white">
                 <feature.icon className="h-5 w-5" />
               </div>
-              <h3 className="mt-4 font-display text-base font-semibold text-text-primary">
+              <h3 className="mt-4 font-sans text-base font-semibold text-text-primary">
                 {feature.title}
               </h3>
               <p className="mt-2 text-sm text-text-secondary leading-relaxed">

@@ -7,7 +7,7 @@ import axios from "axios";
 import { toast } from "sonner";
 import api from "@/lib/api";
 import type { Meeting, ProcessingStatus } from "@/types/meeting";
-import type { ApiResponse } from "@/types/auth";
+import type { ApiResponse } from "@/types/api";
 import { UploadDropzone } from "./UploadDropzone";
 import { UploadProgress } from "./UploadProgress";
 import { FileInformation } from "./FileInformation";
@@ -89,7 +89,7 @@ export function AudioUploadCard({ meeting }: AudioUploadCardProps) {
         className="space-y-4"
       >
         <div className="flex items-center justify-between">
-          <h3 className="font-display text-base font-semibold text-text-primary">Audio Recording</h3>
+          <h3 className="font-sans text-base font-semibold text-text-primary">Audio Recording</h3>
           <ProcessingStatusBadge status={meeting.processing_status} />
         </div>
 
@@ -115,7 +115,7 @@ export function AudioUploadCard({ meeting }: AudioUploadCardProps) {
 
   return (
     <div className="space-y-4">
-      <h3 className="font-display text-base font-semibold text-text-primary">Upload Audio</h3>
+      <h3 className="font-sans text-base font-semibold text-text-primary">Upload Audio</h3>
 
       <AnimatePresence mode="wait">
         {uploadState === "idle" && (
