@@ -2,8 +2,7 @@ import logging
 from typing import Optional
 
 from django.conf import settings
-from sendgrid import SendGridAPIClient
-from sendgrid.helpers.mail import Mail
+from django.core.mail import send_mail
 
 logger = logging.getLogger(__name__)
 
@@ -75,31 +74,32 @@ def send_task_assignment_email_to(task, meeting, recipient_email: str, recipient
 def _send_email(task, meeting, recipient_email: str, override_name: Optional[str] = None) -> bool:
     from apps.insights.models import ExtractedTask
 
-    api_key = settings.SENDGRID_API_KEY
-    if not api_key:
-        logger.warning("SENDGRID_API_KEY not configured, skipping email")
+    if not settings.EMAIL_HOST:
+        logger.warning("EMAIL_HOST not configured, skipping email")
         return False
 
     recipient_name = override_name or task.owner or "there"
     subject = f"Task Assigned: {task.title}"
     html = render_task_email_html(task, meeting, recipient_name)
 
-    message = Mail(
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        to_emails=recipient_email,
-        subject=subject,
-        html_content=html,
-    )
-
     try:
-        sg = SendGridAPIClient(api_key)
-        response = sg.send(message)
-        logger.info(
-            "Task assignment email sent to %s for task '%s' (status=%s)",
-            recipient_email, task.title, response.status_code,
+        sent = send_mail(
+            subject=subject,
+            message=f"Task Assigned: {task.title}",
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[recipient_email],
+            html_message=html,
+            fail_silently=False,
         )
-        _update_email_status(task, ExtractedTask.EmailStatus.SENT)
-        return True
+        if sent:
+            logger.info(
+                "Task assignment email sent to %s for task '%s'",
+                recipient_email, task.title,
+            )
+            _update_email_status(task, ExtractedTask.EmailStatus.SENT)
+            return True
+        logger.warning("Email backend returned 0 for task '%s'", task.title)
+        return False
     except Exception as exc:
         logger.error("Failed to send task assignment email to %s: %s", recipient_email, exc)
         _update_email_status(task, ExtractedTask.EmailStatus.FAILED)

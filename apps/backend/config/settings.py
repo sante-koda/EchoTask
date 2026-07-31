@@ -191,7 +191,6 @@ EMAIL_HOST_PASSWORD = env.str("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", True)
 DEFAULT_FROM_EMAIL = env.str("DEFAULT_FROM_EMAIL", "noreply@echotask.app")
 FRONTEND_URL = env.str("FRONTEND_URL", "http://localhost:3000")
-SENDGRID_API_KEY = env.str("SENDGRID_API_KEY", "")
 
 CACHES = {
     "default": {
