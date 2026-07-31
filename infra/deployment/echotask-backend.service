@@ -1,0 +1,15 @@
+[Unit]
+Description=EchoTask Django Backend (Gunicorn)
+After=network.target postgresql.service
+
+[Service]
+User=ictlab
+Group=ictlab
+WorkingDirectory=/var/www/bict.com/bict2026_projects/finalyearprojects/EchoTask/apps/backend
+EnvironmentFile=/var/www/bict.com/bict2026_projects/finalyearprojects/EchoTask/.env
+ExecStart=/var/www/bict.com/bict2026_projects/finalyearprojects/EchoTask/apps/backend/venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 3 --timeout 120
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

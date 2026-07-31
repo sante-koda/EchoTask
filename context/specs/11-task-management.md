@@ -1,5 +1,7 @@
 # Unit 11 — Task Management System Specification
 
+Read `context/AGENTS.md` before starting
+
 ## Goal
 
 Implement the complete task lifecycle management system for EchoTask, allowing users to view, update, assign, and track AI-generated meeting tasks from creation to completion.

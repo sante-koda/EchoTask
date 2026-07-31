@@ -14,3 +14,7 @@
   - `GET /api/meetings/{id}/transcript/`
   - `GET /api/meetings/{id}/transcript/segments/`
   - `GET /api/meetings/{id}/processing-status/`
+- Added transcript timeline viewer
+- Added synchronized audio playback
+- Added transcript navigation (timestamp click → audio seek)
+- Added client-side transcript search

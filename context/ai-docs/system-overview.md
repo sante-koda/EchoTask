@@ -1,43 +1,41 @@
-# System Overview — EchoTask AI Pipeline
+## Transcription Service Layer
 
-## faster-whisper Role
+EchoTask uses a two-tier transcription system:
 
-faster-whisper is EchoTask's speech-to-text engine, running inside Celery workers. It converts uploaded meeting audio into timestamped transcripts.
+### Primary: AssemblyAI (Cloud API)
+- AssemblyAI is the default speech-to-text engine
+- Converts uploaded meeting audio into timestamped transcripts with speaker diarization
+- Configured via `ASSEMBLYAI_API_KEY` environment variable
 
-Key characteristics:
-- Uses CTranslate2 for efficient inference on CPU
-- Model configurable via `WHISPER_MODEL` env var (default: `small`)
-- Automatic language detection with confidence scoring
-- Generates per-segment confidence values
-- Raw JSON output preserved for debugging and audit
+### Fallback: Local Whisper (faster-whisper)
+- If AssemblyAI fails (API error, timeout, rate limit, connection failure, service unavailable), the system automatically falls back to local Whisper inference
+- Uses `base.en` model (configurable via `WHISPER_MODEL_SIZE`)
+- Runs on CPU with int8 quantization (configurable via `WHISPER_DEVICE`, `WHISPER_COMPUTE_TYPE`)
+- No external API dependency — transcription works offline
 
-## Celery Architecture
+### Orchestration: TranscriptionManager
+All transcription goes through `TranscriptionManager`, which:
+1. Attempts AssemblyAI first
+2. On failure, logs the failure and switches to local Whisper
+3. Returns the result regardless of which provider succeeded
+4. Exposes `provider_used` property for logging/audit
 
-EchoTask uses a two-stage Celery pipeline:
+### Chunking
+For recordings longer than the chunking threshold (default 5 minutes), the audio is automatically split into duration-based chunks, each chunk is transcribed separately, and the results are merged with correct timestamp offsets.
 
-1. **process_meeting_audio** — Sets meeting status to QUEUED, dispatches transcription task
-2. **transcribe_meeting** — Full transcription workflow: audio validation → FFmpeg normalization → faster-whisper inference → raw JSON storage → Transcript + TranscriptSegment persistence → status progression to AI_PENDING
+### Pipeline Position
+1. Audio file is uploaded to the server
+2. Meeting record is created
+3. Celery task (`transcribe_meeting`) is enqueued
+4. Audio is normalized (16kHz mono PCM WAV) for consistent processing
+5. If audio duration exceeds `CHUNK_DURATION_MINUTES`, audio is chunked by duration
+6. Each chunk (or the full audio) is sent to TranscriptionManager
+7. TranscriptionManager attempts AssemblyAI first; falls back to Whisper on failure
+8. If chunked, individual transcript results are merged with offset timestamps
+9. Transcript and TranscriptSegment records are created in the database
+10. AI insight pipeline is triggered
 
-Retry policy: 3 attempts with exponential backoff (30s → 60s → 120s)
-
-## Transcript Generation Workflow
-
-1. Meeting audio is uploaded and stored on filesystem
-2. Celery worker receives the meeting ID
-3. Audio file is validated (exists, readable)
-4. FFmpeg converts to 16kHz mono PCM WAV (temporary file)
-5. faster-whisper transcribes the normalized audio
-6. Raw Whisper output is saved as JSON: `{MEDIA_ROOT}/transcriptions/raw/{meeting_id}/raw_whisper_output.json`
-7. Transcript metadata record is created in PostgreSQL
-8. Transcript segments are bulk-inserted with timestamps and confidence
-9. Temporary files are cleaned up
-10. Meeting status progresses: TRANSCRIBING → TRANSCRIBED → AI_PENDING
-
-## Storage Design
-
-| Data | Location | Format |
-|------|----------|--------|
-| Original audio | `{MEDIA_ROOT}/meetings/{id}/` | Original format |
-| Raw Whisper output | `{MEDIA_ROOT}/transcriptions/raw/{id}/` | JSON |
-| Transcript metadata | PostgreSQL (`transcripts` table) | Structured |
-| Transcript segments | PostgreSQL (`transcript_segments` table) | Structured |
+### Deployment Notes
+- Whisper fallback should run on a dedicated Celery worker queue (`transcription_worker`) to prevent blocking other tasks
+- The model downloads once on first use and is cached at `~/.cache/huggingface/` or the path specified by `WHISPER_CACHE_DIR`
+- Required system packages: `ffmpeg`, `python3`

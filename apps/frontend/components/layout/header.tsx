@@ -28,16 +28,14 @@ export function Header() {
       className={cn(
         "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
         scrolled
-          ? "bg-bg-primary/80 backdrop-blur-xl border-b border-border-primary shadow-sm"
+          ? "bg-surface-1/80 backdrop-blur-xl border-b border-border-primary shadow-subtle"
           : "bg-transparent"
       )}
     >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#2F6BFF] to-[#4C8DFF] text-white text-xs font-bold">
-            ET
-          </div>
-          <span className="font-display text-lg font-bold text-text-primary">
+          <img src="/echo-logo2.png" alt="EchoTask" className="h-7 w-7 rounded-md" />
+          <span className="text-sm font-semibold text-text-primary">
             EchoTask
           </span>
         </Link>
@@ -47,21 +45,21 @@ export function Header() {
             <Link
               key={link.label}
               href={link.href}
-              className="rounded-md px-3 py-2 text-sm text-text-secondary transition-colors hover:text-text-primary hover:bg-accent-soft/50"
+              className="rounded-sm px-3 py-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary hover:bg-surface-2"
             >
               {link.label}
             </Link>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
+        <div className="hidden items-center gap-2 md:flex">
           <ThemeToggle />
           <Link
             href="#"
-            className="rounded-md p-2 text-text-secondary transition-colors hover:text-text-primary"
+            className="rounded-md p-1.5 text-text-secondary transition-colors hover:text-text-primary"
             aria-label="GitHub"
           >
-            <Code2 className="h-5 w-5" />
+            <Code2 className="h-4 w-4" />
           </Link>
           <Link href="/login">
             <Button variant="ghost" size="sm">
@@ -77,23 +75,23 @@ export function Header() {
           <ThemeToggle />
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="rounded-md p-2 text-text-secondary hover:text-text-primary"
+            className="rounded-md p-1.5 text-text-secondary hover:text-text-primary"
             aria-label="Toggle menu"
           >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            {mobileOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-border-primary bg-bg-primary/95 backdrop-blur-xl md:hidden">
+        <div className="border-t border-border-primary bg-surface-1/95 backdrop-blur-xl md:hidden">
           <div className="flex flex-col gap-2 px-4 py-4">
             {navLinks.map((link) => (
               <Link
                 key={link.label}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="rounded-md px-3 py-2 text-sm text-text-secondary transition-colors hover:text-text-primary hover:bg-accent-soft/50"
+                className="rounded-sm px-3 py-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary hover:bg-surface-2"
               >
                 {link.label}
               </Link>

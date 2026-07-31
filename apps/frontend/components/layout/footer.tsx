@@ -24,15 +24,13 @@ const footerLinks = {
 
 export function Footer() {
   return (
-    <footer className="border-t border-border-primary bg-bg-secondary">
+    <footer className="border-t border-border-primary bg-surface-1">
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
           <div className="col-span-2 md:col-span-1">
             <Link href="/" className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-[#2F6BFF] to-[#4C8DFF] text-white text-xs font-bold">
-                ET
-              </div>
-              <span className="font-display text-lg font-bold text-text-primary">
+              <img src="/echo-logo2.png" alt="EchoTask" className="h-7 w-7 rounded-md" />
+              <span className="text-sm font-semibold text-text-primary">
                 EchoTask
               </span>
             </Link>
@@ -46,21 +44,21 @@ export function Footer() {
                 className="text-text-secondary transition-colors hover:text-text-primary"
                 aria-label="GitHub"
               >
-                <Code2 className="h-5 w-5" />
+                <Code2 className="h-4 w-4" />
               </a>
               <a
                 href="#"
                 className="text-text-secondary transition-colors hover:text-text-primary"
                 aria-label="Twitter"
               >
-                <Globe2 className="h-5 w-5" />
+                <Globe2 className="h-4 w-4" />
               </a>
               <a
                 href="#"
                 className="text-text-secondary transition-colors hover:text-text-primary"
                 aria-label="LinkedIn"
               >
-                <Globe2 className="h-5 w-5" />
+                <Globe2 className="h-4 w-4" />
               </a>
             </div>
           </div>
@@ -69,7 +67,7 @@ export function Footer() {
               <h4 className="text-sm font-semibold text-text-primary">
                 {title}
               </h4>
-              <ul className="mt-4 space-y-3">
+              <ul className="mt-4 space-y-2">
                 {links.map((link) => (
                   <li key={link.label}>
                     <Link

@@ -1,11 +1,16 @@
+import logging
+
 from rest_framework import serializers, status
 from rest_framework.exceptions import PermissionDenied, NotAuthenticated
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from apps.core.permissions.meeting_permissions import CanViewMeeting
+
 from .models import Meeting, Transcript, TranscriptSegment
-from .permissions import IsMeetingOwnerOrAdmin
+
+logger = logging.getLogger(__name__)
 
 NOT_FOUND_RESPONSE = {
     "success": False, "data": None,
@@ -74,11 +79,12 @@ def _get_meeting(view, meeting_id):
 
 
 class MeetingTranscriptView(APIView):
-    permission_classes = [IsAuthenticated, IsMeetingOwnerOrAdmin]
+    permission_classes = [IsAuthenticated, CanViewMeeting]
 
     def get(self, request, meeting_id):
         meeting = _get_meeting(self, meeting_id)
         if meeting is None:
+            logger.warning("API_FAILURE meeting_not_found meeting_id=%s path=transcript", meeting_id)
             return Response(NOT_FOUND_RESPONSE, status=status.HTTP_404_NOT_FOUND)
         try:
             transcript = meeting.transcripts.latest("created_at")
@@ -91,11 +97,12 @@ class MeetingTranscriptView(APIView):
 
 
 class MeetingTranscriptSegmentsView(APIView):
-    permission_classes = [IsAuthenticated, IsMeetingOwnerOrAdmin]
+    permission_classes = [IsAuthenticated, CanViewMeeting]
 
     def get(self, request, meeting_id):
         meeting = _get_meeting(self, meeting_id)
         if meeting is None:
+            logger.warning("API_FAILURE meeting_not_found meeting_id=%s path=transcript_segments", meeting_id)
             return Response(NOT_FOUND_RESPONSE, status=status.HTTP_404_NOT_FOUND)
         try:
             transcript = meeting.transcripts.latest("created_at")
@@ -109,7 +116,7 @@ class MeetingTranscriptSegmentsView(APIView):
 
 
 class MeetingProcessingStatusView(APIView):
-    permission_classes = [IsAuthenticated, IsMeetingOwnerOrAdmin]
+    permission_classes = [IsAuthenticated, CanViewMeeting]
 
     def get(self, request, meeting_id):
         meeting = _get_meeting(self, meeting_id)

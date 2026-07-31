@@ -1,62 +1,74 @@
 "use client";
 
-import {
-  Activity,
-  Award,
-  BarChart3,
-  Calendar,
-  CheckCircle2,
-  Clock,
-  ListChecks,
-  Sparkles,
-  TrendingUp,
-} from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Calendar, ChevronDown, Plus, Search, Clock, CheckCircle, FileText, BarChart3, ArrowRight } from "lucide-react";
+import Link from "next/link";
 import { useAuthStore } from "@/store/auth";
-import { cn } from "@/lib/utils";
+import { DashboardSkeleton } from "@/components/skeletons/DashboardSkeleton";
+import { EmptyState } from "@/components/feedback/EmptyState";
+import { ErrorMessage } from "@/components/feedback/ErrorMessage";
+import { PageTransition } from "@/components/layout/PageTransition";
+import { getMeetings } from "@/services/meeting.service";
+import { getTasks } from "@/services/task.service";
 
-const stats = [
-  { icon: ListChecks, label: "Total Tasks", value: "24", trend: "+12%", color: "text-accent-primary" },
-  { icon: Calendar, label: "Meetings This Week", value: "8", trend: "+3", color: "text-success" },
-  { icon: BarChart3, label: "Completed Tasks", value: "16", trend: "67%", color: "text-info" },
-  { icon: TrendingUp, label: "AI Accuracy", value: "94%", trend: "+2%", color: "text-success" },
-];
+type StatusType = "Completed" | "Pending" | "In Progress" | "Failed";
 
-const recentMeetings = [
-  { title: "Q4 Planning", time: "2 hours ago", participants: 4 },
-  { title: "Sprint Review", time: "1 day ago", participants: 6 },
-  { title: "Design Sync", time: "2 days ago", participants: 3 },
-  { title: "Architecture Review", time: "3 days ago", participants: 5 },
-];
+const statusConfig: Record<string, { label: StatusType; dotColor: string }> = {
+  completed: { label: "Completed", dotColor: "bg-[#3DBE64]" },
+  draft: { label: "Pending", dotColor: "bg-warning" },
+  scheduled: { label: "Pending", dotColor: "bg-warning" },
+  recording: { label: "In Progress", dotColor: "bg-accent-primary" },
+  processing: { label: "In Progress", dotColor: "bg-accent-primary" },
+  archived: { label: "Completed", dotColor: "bg-[#3DBE64]" },
+  failed: { label: "Failed", dotColor: "bg-error" },
+};
 
-const upcomingTasks = [
-  { title: "Design new onboarding flow", assignee: "David Kim", deadline: "Dec 20", status: "in-progress" as const },
-  { title: "Update API documentation", assignee: "Carol Singh", deadline: "Dec 22", status: "open" as const },
-  { title: "User testing session", assignee: "Bob Martinez", deadline: "Dec 18", status: "open" as const },
-];
+function StatCard({ label, value, trend, trendUp, icon: Icon }: { label: string; value: string; trend: string; trendUp: boolean; icon: any }) {
+  return (
+    <div className="rounded-[20px] bg-gradient-to-br from-dark-green-start to-dark-green-end p-5 shadow-md">
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-medium text-white/70">{label}</span>
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-primary/20">
+          <Icon className="h-4 w-4 text-accent-primary" />
+        </div>
+      </div>
+      <p className="mt-2 text-2xl font-bold text-white">{value}</p>
+      <div className="mt-1.5 flex items-center gap-1">
+        <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-medium ${
+          trendUp ? "bg-accent-primary text-black" : "bg-error/20 text-error"
+        }`}>
+          {trend}
+        </span>
+      </div>
+    </div>
+  );
+}
 
-const activities = [
-  { text: "Task assigned: Design new onboarding flow", time: "2 hours ago" },
-  { text: "Meeting summary ready: Q4 Planning", time: "3 hours ago" },
-  { text: "Deadline reminder: API docs due Dec 22", time: "1 day ago" },
-  { text: "New meeting: Architecture Review", time: "2 days ago" },
-];
-
-function Card({ children, className, highlighted }: { children: React.ReactNode; className?: string; highlighted?: boolean }) {
+function Card({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <div
-      className={cn(
-        "rounded-xl border bg-surface-1 p-5 shadow-sm",
-        highlighted ? "border-accent-primary/30 ring-1 ring-accent-primary/20" : "border-border-primary",
-        className,
-      )}
+      className={`rounded-[20px] bg-gradient-to-br from-dark-green-start to-dark-green-end p-6 shadow-md ${className || ""}`}
     >
-      {children}
+      <div className="text-white/80">
+        {children}
+      </div>
     </div>
   );
 }
 
 export default function DashboardPage() {
   const user = useAuthStore((s) => s.user);
+
+  const meetingsQuery = useQuery({
+    queryKey: ["meetings", "dashboard"],
+    queryFn: () => getMeetings(),
+  });
+
+  const tasksQuery = useQuery({
+    queryKey: ["tasks", "dashboard"],
+    queryFn: () => getTasks(),
+  });
+
   const greeting = (() => {
     const hour = new Date().getHours();
     if (hour < 12) return "Good morning";
@@ -64,150 +76,298 @@ export default function DashboardPage() {
     return "Good evening";
   })();
 
+  if (meetingsQuery.isLoading || tasksQuery.isLoading) {
+    return <DashboardSkeleton />;
+  }
+
+  if (meetingsQuery.isError || tasksQuery.isError) {
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <ErrorMessage
+          title="Failed to load dashboard"
+          message="Could not load your meeting data. Please try again."
+          onRetry={() => {
+            meetingsQuery.refetch();
+            tasksQuery.refetch();
+          }}
+        />
+      </div>
+    );
+  }
+
+  const meetings = meetingsQuery.data?.results || [];
+  const tasks = tasksQuery.data || [];
+
+  const completedMeetings = meetings.filter((m) => m.status === "completed" || m.status === "archived").length;
+  const completedTasks = tasks.filter((t) => t.status === "DONE").length;
+  const totalTasks = tasks.length;
+  const totalDuration = meetings.reduce((sum, m) => sum + (m.duration_seconds || 0), 0);
+  const hoursTranscribed = Math.round(totalDuration / 3600 * 10) / 10;
+
+  const recentMeetings = meetings.slice(0, 6).map((m) => ({
+    id: m.id,
+    shortId: m.id ? m.id.slice(0, 8).toUpperCase() : "N/A",
+    title: m.title,
+    status: (statusConfig[m.status?.toLowerCase()]?.label || "Pending") as StatusType,
+    date: m.created_at ? new Date(m.created_at).toLocaleDateString() : "",
+    statusKey: m.status?.toLowerCase() || "draft",
+  }));
+
+  const tasksByStatus = {
+    TODO: tasks.filter((t) => t.status === "TODO").length,
+    IN_PROGRESS: tasks.filter((t) => t.status === "IN_PROGRESS").length,
+    DONE: tasks.filter((t) => t.status === "DONE").length,
+    BLOCKED: tasks.filter((t) => t.status === "BLOCKED").length,
+  };
+
+  const meetingsByMonth: Record<string, number> = {};
+  meetings.forEach((m) => {
+    if (m.created_at) {
+      const d = new Date(m.created_at);
+      const key = `${d.toLocaleString("default", { month: "short" })} ${d.getFullYear()}`;
+      meetingsByMonth[key] = (meetingsByMonth[key] || 0) + 1;
+    }
+  });
+  const chartMonths = Object.keys(meetingsByMonth).slice(-8);
+  const chartValues = chartMonths.map((m) => meetingsByMonth[m]);
+  const maxChartValue = Math.max(...chartValues, 1);
+
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <PageTransition className="min-h-full space-y-6 bg-bg-page">
       <div>
-        <h1 className="font-display text-2xl font-bold text-text-primary">
+        <h1 className="text-[28px] font-bold text-text-heading">
           {greeting}, {user?.first_name || "there"}
         </h1>
-        <p className="mt-1 text-sm text-text-secondary">
+        <p className="mt-1 text-sm text-text-muted">
           Here&apos;s your meeting intelligence overview
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {stats.map((stat) => (
-          <Card key={stat.label}>
-            <div className="flex items-center justify-between">
-              <stat.icon className={cn("h-5 w-5", stat.color)} />
-              <span className="text-xs font-medium text-success">{stat.trend}</span>
-            </div>
-            <p className="mt-3 text-2xl font-bold text-text-primary">{stat.value}</p>
-            <p className="mt-0.5 text-xs text-text-secondary">{stat.label}</p>
-          </Card>
-        ))}
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 space-y-6">
-          <Card>
-            <div className="flex items-center justify-between border-b border-border-primary pb-3">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-                <Calendar className="h-4 w-4 text-accent-primary" />
-                Recent Meetings
-              </h2>
-            </div>
-            <div className="divide-y divide-border-primary">
-              {recentMeetings.map((m) => (
-                <div key={m.title} className="flex items-center justify-between py-3">
-                  <div>
-                    <p className="text-sm font-medium text-text-primary">{m.title}</p>
-                    <p className="text-xs text-text-secondary">{m.participants} participants</p>
-                  </div>
-                  <span className="text-xs text-text-secondary">{m.time}</span>
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          <Card highlighted>
-            <div className="flex items-center justify-between border-b border-border-primary pb-3">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-                <Sparkles className="h-4 w-4 text-accent-primary" />
-                AI Insights Summary
-              </h2>
-              <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-[10px] font-medium text-accent-primary">
-                Updated
+      {meetings.length === 0 && tasks.length === 0 ? (
+        <EmptyState
+          icon={Calendar}
+          title="Welcome to EchoTask"
+          description="Create your first meeting to get started with AI-powered meeting intelligence."
+          action={
+            <Link href="/app/meetings">
+              <span className="inline-flex items-center gap-2 rounded-full bg-accent-primary px-5 py-2.5 text-sm font-medium text-black transition-colors hover:bg-accent-hover">
+                <Plus className="h-4 w-4" />
+                Create your first meeting
               </span>
+            </Link>
+          }
+        />
+      ) : (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[4fr_5fr_4fr]">
+          {/* Column A */}
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <StatCard
+                label="Total Meetings"
+                value={`${meetings.length}`}
+                trend={`${completedMeetings} completed`}
+                trendUp
+                icon={FileText}
+              />
+              <StatCard
+                label="Tasks Extracted"
+                value={`${totalTasks}`}
+                trend={`${completedTasks} done`}
+                trendUp={completedTasks > 0}
+                icon={CheckCircle}
+              />
+              <StatCard
+                label="Hours Transcribed"
+                value={`${hoursTranscribed}`}
+                trend={`${meetings.length} recordings`}
+                trendUp
+                icon={Clock}
+              />
+              <StatCard
+                label="Completion Rate"
+                value={totalTasks > 0 ? `${Math.round((completedTasks / totalTasks) * 100)}%` : "0%"}
+                trend={totalTasks > 0 ? `${totalTasks - completedTasks} remaining` : "No tasks"}
+                trendUp={completedTasks > 0}
+                icon={BarChart3}
+              />
             </div>
-            <div className="mt-3 space-y-3">
-              <div className="rounded-lg bg-accent-soft/30 border border-accent-primary/20 p-3">
-                <p className="text-xs font-medium text-accent-primary">Key Decision</p>
-                <p className="mt-1 text-sm text-text-primary">
-                  Postpone microservices migration to Q1 2026
-                </p>
-                <div className="mt-2 flex items-center gap-2">
-                  <div className="h-1.5 flex-1 rounded-full bg-accent-primary/20">
-                    <div className="h-full w-[96%] rounded-full bg-accent-primary" />
-                  </div>
-                  <span className="text-[10px] font-medium text-accent-primary">96%</span>
-                </div>
-              </div>
-              <div className="rounded-lg bg-accent-soft/30 border border-accent-primary/20 p-3">
-                <p className="text-xs font-medium text-accent-primary">Risk Identified</p>
-                <p className="mt-1 text-sm text-text-primary">
-                  Third-party API deprecation may affect timeline
-                </p>
-                <div className="mt-2 flex items-center gap-2">
-                  <div className="h-1.5 flex-1 rounded-full bg-accent-primary/20">
-                    <div className="h-full w-[78%] rounded-full bg-warning" />
-                  </div>
-                  <span className="text-[10px] font-medium text-warning">78%</span>
-                </div>
-              </div>
-            </div>
-          </Card>
-        </div>
 
-        <div className="space-y-6">
-          <Card>
-            <div className="flex items-center justify-between border-b border-border-primary pb-3">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-                <Activity className="h-4 w-4 text-accent-primary" />
-                Activity
-              </h2>
-            </div>
-            <div className="space-y-3 pt-2">
-              {activities.map((a, i) => (
-                <div key={i} className="flex gap-3">
-                  <div className="mt-1 flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-accent-soft/50">
-                    <div className="h-2 w-2 rounded-full bg-accent-primary" />
+            <Card>
+              <h2 className="text-sm font-semibold text-white">Quick Actions</h2>
+              <div className="mt-4 space-y-3">
+                <Link
+                  href="/app/meetings?new=1"
+                  className="flex w-full items-center justify-between rounded-full bg-[#F2FFE0] px-5 py-3 text-sm font-medium text-[#1A1A1A] hover:bg-[#E0F5C0] transition-colors"
+                >
+                  <div className="flex items-center gap-2">
+                    <Plus className="h-4 w-4 text-accent-primary" />
+                    New Meeting
                   </div>
+                  <ChevronDown className="h-4 w-4 rotate-[-90deg] text-[#8A8F98]" />
+                </Link>
+                <Link
+                  href="/app/meetings"
+                  className="flex w-full items-center justify-between rounded-full border border-white/20 bg-white/10 px-5 py-3 text-sm font-medium text-white hover:bg-white/20 transition-colors"
+                >
+                  <div className="flex items-center gap-2">
+                    <Search className="h-4 w-4 text-white/60" />
+                    Browse Meetings
+                  </div>
+                  <ChevronDown className="h-4 w-4 rotate-[-90deg] text-white/60" />
+                </Link>
+              </div>
+            </Card>
+          </div>
+
+          {/* Column B */}
+          <div className="space-y-6">
+            <Card>
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-semibold text-white">Recent Meetings</h2>
+                <Link
+                  href="/app/meetings"
+                  className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs text-white hover:bg-white/20 transition-colors"
+                >
+                  View all
+                  <ArrowRight className="h-3 w-3" />
+                </Link>
+              </div>
+
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full min-w-[450px]">
+                  <thead>
+                    <tr className="border-b border-white/10 text-left text-xs font-medium text-white/50">
+                      <th className="pb-3 pr-4">Meeting</th>
+                      <th className="pb-3 pr-4">Status</th>
+                      <th className="pb-3 pr-4">Date</th>
+                      <th className="pb-3" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {recentMeetings.length > 0 ? (
+                      recentMeetings.map((item) => (
+                        <tr key={item.id} className="border-b border-white/10 last:border-0">
+                          <td className="py-3 pr-4">
+                            <Link
+                              href={`/app/meetings/${item.id}`}
+                              className="flex items-center gap-2 group"
+                            >
+                              <div className={`h-2 w-2 rounded-full ${statusConfig[item.statusKey]?.dotColor || "bg-gray-400"}`} />
+                              <span className="text-sm font-medium text-white group-hover:text-accent-primary transition-colors">{item.title}</span>
+                            </Link>
+                          </td>
+                          <td className="py-3 pr-4">
+                            <span className="text-xs text-white/80">{item.status}</span>
+                          </td>
+                          <td className="py-3 pr-4 text-xs text-white/50">{item.date}</td>
+                          <td className="py-3 text-center text-xs text-white/50">...</td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={4} className="py-8 text-center text-sm text-white/50">
+                          No recent meetings
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          </div>
+
+          {/* Column C */}
+          <div className="space-y-6">
+            <Card>
+              <h2 className="text-sm font-semibold text-white">Task Overview</h2>
+              <div className="mt-6 space-y-4">
+                {[
+                  { label: "To Do", count: tasksByStatus.TODO, color: "bg-[#8A8F98]" },
+                  { label: "In Progress", count: tasksByStatus.IN_PROGRESS, color: "bg-[#8FE000]" },
+                  { label: "Done", count: tasksByStatus.DONE, color: "bg-[#3DBE64]" },
+                  { label: "Blocked", count: tasksByStatus.BLOCKED, color: "bg-[#E5484D]" },
+                ].map((item) => (
+                  <div key={item.label} className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className={`h-2.5 w-2.5 rounded-full ${item.color}`} />
+                      <span className="text-sm text-white/80">{item.label}</span>
+                    </div>
+                    <span className="text-sm font-semibold text-white">{item.count}</span>
+                  </div>
+                ))}
+              </div>
+
+              {totalTasks > 0 && (
+                <div className="mt-6">
+                  <div className="flex h-2 w-full gap-0.5 overflow-hidden rounded-full">
+                    {[
+                      { count: tasksByStatus.TODO, color: "bg-[#8A8F98]" },
+                      { count: tasksByStatus.IN_PROGRESS, color: "bg-[#8FE000]" },
+                      { count: tasksByStatus.DONE, color: "bg-[#3DBE64]" },
+                      { count: tasksByStatus.BLOCKED, color: "bg-[#E5484D]" },
+                    ].map((item) =>
+                      item.count > 0 ? (
+                        <div
+                          key={item.color}
+                          className={`${item.color} h-full`}
+                          style={{ width: `${(item.count / totalTasks) * 100}%` }}
+                        />
+                      ) : null
+                    )}
+                  </div>
+                  <p className="mt-2 text-xs text-white/50">
+                    {Math.round((tasksByStatus.DONE / totalTasks) * 100)}% of tasks completed
+                  </p>
+                </div>
+              )}
+            </Card>
+
+            {chartMonths.length > 0 && (
+              <Card>
+                <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-text-primary">{a.text}</p>
-                    <p className="text-xs text-text-secondary">{a.time}</p>
+                    <h2 className="text-sm font-semibold text-white">Meetings Over Time</h2>
+                    <p className="mt-0.5 text-xs text-white/50">Monthly meeting count</p>
                   </div>
                 </div>
-              ))}
-            </div>
-          </Card>
 
-          <Card>
-            <div className="flex items-center justify-between border-b border-border-primary pb-3">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-text-primary">
-                <Clock className="h-4 w-4 text-accent-primary" />
-                Upcoming Tasks
-              </h2>
-            </div>
-            <div className="divide-y divide-border-primary">
-              {upcomingTasks.map((t) => (
-                <div key={t.title} className="flex items-start gap-3 py-3">
-                  <CheckCircle2
-                    className={cn(
-                      "mt-0.5 h-4 w-4 flex-shrink-0",
-                      t.status === "in-progress" ? "text-warning" : "text-text-secondary",
-                    )}
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm text-text-primary truncate">{t.title}</p>
-                    <p className="text-xs text-text-secondary">{t.assignee} · {t.deadline}</p>
+                <div className="relative mt-6">
+                  <div className="absolute inset-0 flex flex-col justify-between">
+                    {[maxChartValue, Math.round(maxChartValue * 0.75), Math.round(maxChartValue * 0.5), Math.round(maxChartValue * 0.25), 0].map((val) => (
+                      <div key={val} className="flex items-center gap-2">
+                        <span className="w-6 text-right text-[10px] text-white/50">{val}</span>
+                        <div className="h-px flex-1 bg-white/10" />
+                      </div>
+                    ))}
                   </div>
-                  <span
-                    className={cn(
-                      "flex-shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium",
-                      t.status === "in-progress"
-                        ? "bg-warning/10 text-warning"
-                        : "bg-accent-soft/50 text-text-secondary",
-                    )}
-                  >
-                    {t.status}
-                  </span>
+                  <div className="relative flex items-end justify-between pt-7" style={{ height: 200 }}>
+                    {chartMonths.map((month) => {
+                      const count = meetingsByMonth[month];
+                      const heightPct = (count / maxChartValue) * 160;
+                      return (
+                        <div key={month} className="flex flex-col items-center gap-1">
+                          <span className="text-[10px] font-medium text-white">{count}</span>
+                          <div
+                            className="w-8 rounded-t-sm bg-gradient-to-t from-[#8FE000] to-[#1F3D1A]"
+                            style={{ height: `${heightPct}px` }}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <div className="mt-2 flex justify-between px-1">
+                    {chartMonths.map((month) => (
+                      <span key={month} className="w-12 text-center text-[10px] text-white/50">
+                        {month.split(" ")[0]}
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              ))}
-            </div>
-          </Card>
+              </Card>
+            )}
+          </div>
         </div>
-      </div>
-    </div>
+      )}
+    </PageTransition>
   );
 }

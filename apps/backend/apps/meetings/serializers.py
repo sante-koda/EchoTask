@@ -24,6 +24,7 @@ class MeetingSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
             "original_filename",
+            "storage_path",
             "mime_type",
             "file_size",
             "duration_seconds",

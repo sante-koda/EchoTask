@@ -11,13 +11,12 @@
     "typecheck": "turbo run typecheck",
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx,mjs,cjs,json,css,md,yml,yaml,toml}\""
   },
+  "workspaces": ["apps/*", "shared/*"],
   "devDependencies": {
     "prettier": "^3.5.0",
     "turbo": "^2.5.0"
   },
   "engines": {
-    "node": ">=22.0.0",
-    "pnpm": ">=10.0.0"
-  },
-  "packageManager": "pnpm@11.9.0"
+    "node": ">=22.0.0"
+  }
 }

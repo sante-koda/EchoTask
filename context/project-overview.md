@@ -29,7 +29,7 @@ EchoTask is a meeting-centric AI system that records, transcribes, and analyzes 
 
 3. **Audio is processed**
    - Audio is normalized (converted to 16kHz mono PCM WAV)
-   - Speech-to-text transcription is generated via faster-whisper
+   - Speech-to-text transcription is generated via AssemblyAI API (with automatic local Whisper fallback on failure)
    - Speaker segmentation is applied (if available)
 
 4. **AI analysis pipeline runs**

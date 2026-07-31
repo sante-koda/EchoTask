@@ -18,7 +18,7 @@ export function WhyEchoTaskSection() {
     <section className="py-20 sm:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="font-display text-3xl font-bold text-text-primary sm:text-4xl">
+          <h2 className="font-sans text-3xl font-bold text-text-primary sm:text-4xl">
             Why EchoTask?
           </h2>
           <p className="mt-4 text-lg text-text-secondary">

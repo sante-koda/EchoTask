@@ -20,7 +20,7 @@ export function CTASection() {
               Get Started Free
             </div>
 
-            <h2 className="mt-6 font-display text-3xl font-bold text-text-primary sm:text-4xl">
+            <h2 className="mt-6 font-sans text-3xl font-bold text-text-primary sm:text-4xl">
               Ready to turn conversations into action?
             </h2>
 

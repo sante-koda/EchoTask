@@ -420,7 +420,65 @@ If you want next, I can generate:
 👉 **complete Next.js folder structure (App Router + feature-based architecture)**
 👉 or **actual UI component blueprint for your first screen (Meeting Page layout)**
 
-## 8. Design Identity Summary
+## 8. Transcript UI Standards
+
+### Timeline Layout
+
+The transcript timeline is the primary content area on the Meeting Detail page, positioned below the audio player and search controls.
+
+```
+Transcript Statistics (metadata cards)
+Audio Player (sticky, playback controls)
+Transcript Search (input + match counter)
+Transcript Timeline (ordered segment list)
+```
+
+### Segment Cards
+
+Each transcript segment renders as an independent card-like element:
+
+- Background: `bg-surface-1` (default) or `bg-accent-soft/60` with `border-l-accent-primary` (active)
+- Border: `border-l-2`, `border-l-border-primary` (default) or `border-l-accent-primary` (active)
+- Padding: `px-4 py-3`
+- Border radius: `rounded-r-xl`
+- Transition: `transition-colors duration-200`
+- Groups: `group` for hover interactions
+
+### Timestamp Styling
+
+Timestamps render as inline clickable elements:
+
+- Font: `font-mono` for consistent numeric alignment
+- Size: `text-xs`
+- Color: `text-accent-primary` with `hover:bg-accent-soft`
+- Border radius: `rounded-md`
+- Padding: `px-2 py-0.5`
+- Focus: `focus-visible:ring-2 focus-visible:ring-accent-primary/50`
+- Format: `MM:SS` for meetings under one hour, `HH:MM:SS` for one hour or longer
+
+### Active Playback States
+
+During audio playback, the currently spoken segment is highlighted:
+
+- Only one segment active at a time
+- Active segment uses `bg-accent-soft/60` background and `border-l-accent-primary` left border
+- Active segment auto-scrolls into view via `scrollIntoView({ behavior: "smooth", block: "center" })`
+- Transition uses `duration-200` for smooth visual updates
+
+### Search Highlighting Behavior
+
+Search operates on loaded transcript segments:
+
+- Case-insensitive matching
+- Matched text wrapped in `<mark>` with `bg-accent-primary/20 text-text-primary rounded-sm px-0.5`
+- Match counter shows "X of Y matches"
+- Navigation buttons cycle through matching segments and scroll them into view
+- Clear button resets search state
+- Search input uses Search icon as prefix and X icon for clear
+
+---
+
+## 9. Design Identity Summary
 
 EchoTask’s UI should feel:
 

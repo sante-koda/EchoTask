@@ -95,6 +95,12 @@ Stores metadata for a single transcription run of a meeting.
 
 Stores structured transcript data with timestamps.
 
+Transcript segments support:
+- UI navigation
+- audio synchronization
+- future AI traceability
+- search references
+
 | Field | Type | Description |
 |------|------|-------------|
 | id | UUID | Primary key |
@@ -158,7 +164,104 @@ Tracks assignment history and changes.
 
 ---
 
-## 3.8 Notifications
+## 3.8 UserPreference
+
+Stores user appearance and interface preferences.
+
+| Field | Type | Description |
+|------|------|-------------|
+| id | UUID | Primary key |
+| user_id | FK (Users) | Related user (unique) |
+| theme | enum | light / dark / system |
+| language | string | UI language code |
+| timezone | string | User timezone |
+| interface_density | enum | comfortable / compact |
+| animation_enabled | boolean | Enable page animations |
+| created_at | timestamp | Creation time |
+| updated_at | timestamp | Last update |
+
+---
+
+## 3.9 NotificationPreference
+
+Stores user notification preferences.
+
+| Field | Type | Description |
+|------|------|-------------|
+| id | UUID | Primary key |
+| user_id | FK (Users) | Related user (unique) |
+| email_meeting_completed | boolean | Email on meeting completion |
+| email_task_assigned | boolean | Email on task assignment |
+| email_deadline_reminder | boolean | Email before deadlines |
+| email_ai_failure | boolean | Email on AI failure |
+| email_weekly_summary | boolean | Weekly summary email |
+| in_app_updates | boolean | In-app notifications |
+| created_at | timestamp | Creation time |
+| updated_at | timestamp | Last update |
+
+---
+
+## 3.10 MeetingPreference
+
+Stores user meeting processing preferences.
+
+| Field | Type | Description |
+|------|------|-------------|
+| id | UUID | Primary key |
+| user_id | FK (Users) | Related user (unique) |
+| auto_process_meetings | boolean | Auto-process after upload |
+| auto_generate_summary | boolean | Auto-generate summaries |
+| auto_extract_tasks | boolean | Auto-extract tasks |
+| detect_decisions | boolean | Detect decisions |
+| detect_risks | boolean | Detect risks |
+| default_language | string | Default processing language |
+| created_at | timestamp | Creation time |
+| updated_at | timestamp | Last update |
+
+---
+
+## 3.11 AIPreference
+
+Stores user AI processing preferences.
+
+| Field | Type | Description |
+|------|------|-------------|
+| id | UUID | Primary key |
+| user_id | FK (Users) | Related user (unique) |
+| summary_style | enum | professional / detailed / executive / bullet_points |
+| processing_mode | enum | fast / balanced / detailed |
+| task_confidence_threshold | float | Minimum confidence for auto-task-creation |
+| require_task_confirmation | boolean | Require approval before creating tasks |
+| created_at | timestamp | Creation time |
+| updated_at | timestamp | Last update |
+
+---
+
+## 3.12 ConnectedAccount
+
+Stores OAuth 2.0 tokens for external provider integrations.
+
+| Field | Type | Description |
+|------|------|-------------|
+| id | UUID | Primary key |
+| user_id | FK (Users) | Account owner |
+| provider | enum | Provider name (google) |
+| access_token | text | OAuth access token (NEVER exposed via API) |
+| refresh_token | text | OAuth refresh token (NEVER exposed via API) |
+| expires_at | timestamp | Token expiration time |
+| status | enum | active / disconnected / expired |
+| created_at | timestamp | Connection creation time |
+| updated_at | timestamp | Last update time |
+
+Constraints:
+- One active connection per provider per user enforced via unique_together
+- Tokens are never returned in API responses
+- OAuth state is validated before token exchange
+- Disconnection sets status to `disconnected` (soft-delete pattern)
+
+---
+
+## 3.13 Notifications
 
 System notifications for users.
 
@@ -186,6 +289,11 @@ System notifications for users.
 - A Task may have one assigned User
 - Tasks reference TranscriptSegments for traceability
 - Users receive many Notifications
+- A User has one UserPreference
+- A User has one NotificationPreference
+- A User has one MeetingPreference
+- A User has one AIPreference
+- A User can have many ConnectedAccounts (one per provider)
 
 ---
 
@@ -244,7 +352,7 @@ AI-generated fields are stored in structured format:
 2. Audio is uploaded
 3. Audio is queued for transcription
 4. Celery worker normalizes audio
-5. faster-whisper generates transcript
+5. TranscriptionManager generates transcript (AssemblyAI primary, Whisper fallback)
 6. Raw Whisper JSON is saved to filesystem
 7. Transcript record is created
 8. TranscriptSegments are persisted

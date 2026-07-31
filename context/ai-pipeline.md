@@ -3,7 +3,7 @@
 This document defines the full AI processing pipeline for EchoTask, a meeting-centric system that converts raw audio into structured organizational intelligence.
 
 The pipeline combines:
-- Speech-to-text (faster-whisper)
+- Speech-to-text (AssemblyAI API)
 - Language understanding (Google Gemini)
 - Structured validation (Django backend)
 - Async execution (Celery workers)
@@ -16,7 +16,7 @@ The AI pipeline transforms meeting audio into structured outputs through a stage
 
 ```
 
-Audio Upload → Storage → Celery Queue → faster-whisper → AI Analysis → Transcript Validation → persistence
+Audio Upload → Storage → Celery Queue → AssemblyAI → AI Analysis → Transcript Validation → persistence
 
 ````
 
@@ -71,22 +71,23 @@ Each stage is deterministic, traceable, and asynchronous.
 
 ---
 
-## 3.3 Speech-to-Text (faster-whisper)
+## 3.3 Speech-to-Text (TranscriptionManager with AssemblyAI Primary + Whisper Fallback)
 
 ### Tool
-- faster-whisper (not openai-whisper)
+- AssemblyAI Speech-to-Text API (primary)
+- Local Whisper via faster-whisper (fallback)
 
 ### Model Configuration
-- Default model: `small`
-- Configurable via `WHISPER_MODEL` environment variable
-- Supported values: tiny, base, small, medium, large-v3
-- Model downloads automatically on first use
+- AssemblyAI: Speaker diarization enabled by default, configured via `ASSEMBLYAI_API_KEY`
+- Whisper fallback: Model `base.en` (configurable), runs on CPU with int8 quantization, configured via `WHISPER_MODEL_SIZE`, `WHISPER_DEVICE`, `WHISPER_COMPUTE_TYPE`
 
 ### Process
-- Normalized audio is loaded from temporary processing file
-- Speech is converted into timestamped text
-- Language detection is automatic
-- Raw Whisper output is preserved as JSON on filesystem
+- All transcription goes through `TranscriptionManager`
+- Audio is sent to AssemblyAI API first
+- If AssemblyAI fails (API error, timeout, rate limit, connection failure, service unavailable), the system automatically falls back to local Whisper inference
+- If audio duration exceeds `CHUNK_DURATION_MINUTES` (default 30 min), audio is automatically chunked before transcription
+- Each chunk is transcribed separately and merged with offset timestamps into a single result
+- Chunking and provider fallback are invisible to the rest of the pipeline
 
 ### Output
 Structured transcript:
@@ -106,14 +107,16 @@ Structured transcript:
 
 * `Transcript` table (metadata)
 * `TranscriptSegments` table (segments)
-* Raw JSON at `{MEDIA_ROOT}/transcriptions/raw/{meeting_id}/raw_whisper_output.json`
+* Raw JSON at `{MEDIA_ROOT}/transcriptions/raw/{meeting_id}/raw_transcription_output.json`
 
 ### Retry Policy
 
 - Maximum retries: 3
 - Strategy: Exponential backoff
 - Delays: 30s → 60s → 120s
+- After each retry attempt, TranscriptionManager falls back to local Whisper for the current chunk
 - After final failure: status = FAILED, error message stored
+- Individual chunk failures: only the failed chunk is retried, not the entire meeting
 
 ---
 
@@ -124,6 +127,7 @@ Structured transcript:
 * Raw transcript is cleaned and segmented
 * Speaker labels normalized
 * Noise and filler words optionally removed
+* If audio was chunked, segments from all chunks are merged with correct timestamp offsets
 
 ### Output
 
@@ -139,7 +143,19 @@ Structured transcript:
 
 ### Input
 
-Structured transcript segments
+Structured transcript segments (consumed from the TranscriptSegment table)
+
+```
+TranscriptSegment
+↓
+Gemini Analysis
+↓
+Task Extraction
+↓
+Decision Extraction
+```
+
+Each segment provides the timestamp range, spoken text, and speaker label that Gemini uses to extract structured intelligence.
 
 ### Prompt Responsibilities
 
@@ -249,9 +265,15 @@ Celery Task Triggered
     ↓
 Load Audio File
     ↓
-Audio Normalization (FFmpeg)
+Audio Normalization & Chunking (FFmpeg, if needed)
     ↓
-faster-whisper Transcription
+    TranscriptionManager
+    │
+    ├── AssemblyAI Provider (Primary)
+    │   ↓ (on failure)
+    └── Whisper Provider (Fallback)
+    ↓
+    Merge Transcript (if chunked)
     ↓
 Save Raw JSON Output
     ↓
@@ -288,8 +310,9 @@ Send Notifications
 
 ## 6. Error Handling
 
-### Whisper Failures
+### Transcription Failures
 - Retry transcription (max 3 attempts with exponential backoff: 30s, 60s, 120s)
+- For chunked audio: only the failed chunk is retried, not the entire meeting
 - Mark meeting as FAILED
 - Store error message in processing_error field
 
@@ -332,7 +355,7 @@ This ensures full auditability of AI decisions.
 
 The EchoTask AI pipeline is designed as a strict multi-stage transformation system:
 
-- faster-whisper converts speech → text
+- AssemblyAI converts speech → text (with local Whisper as automatic fallback)
 - Gemini converts text → structured intelligence
 - Backend validates all outputs
 - Celery orchestrates execution
