@@ -60,8 +60,11 @@ function LoginFormInner() {
       await login(data.email, data.password);
       router.push(searchParams.get("redirect") || "/app/dashboard");
     } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: { error?: { message?: string } } } } | undefined;
-      const msg = axiosErr?.response?.data?.error?.message || "Login failed. Please try again.";
+      const axiosErr = err as { response?: { data?: { error?: { message?: string }; non_field_errors?: string[] } } } | undefined;
+      const msg =
+        axiosErr?.response?.data?.error?.message ||
+        axiosErr?.response?.data?.non_field_errors?.[0] ||
+        "Login failed. Please try again.";
       setError(msg);
     }
   };

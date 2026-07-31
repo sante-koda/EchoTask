@@ -73,9 +73,10 @@ export default function RegisterPage() {
       await registerUser(payload);
       router.push("/app/dashboard");
     } catch (err: unknown) {
-      const axiosErr = err as { response?: { data?: { error?: { message?: string }; email?: string[] } } } | undefined;
+      const axiosErr = err as { response?: { data?: { error?: { message?: string }; email?: string[]; non_field_errors?: string[] } } } | undefined;
       const msg =
         axiosErr?.response?.data?.error?.message ||
+        axiosErr?.response?.data?.non_field_errors?.[0] ||
         axiosErr?.response?.data?.email?.[0] ||
         "Registration failed. Please try again.";
       setError(msg);
